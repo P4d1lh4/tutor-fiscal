@@ -164,6 +164,26 @@ sonner, lucide) — nenhuma substitui a stack:
 - `@hookform/resolvers` — ponte oficial entre React Hook Form e Zod.
 - `sonner`, `lucide-react` — toasts e ícones explicitamente pedidos no enunciado.
 
+### Bônus — Insights Financeiros (adição fora do escopo)
+
+Como o Tutor Fiscal é um SaaS de gestão fiscal de **alta performance**, um painel
+de compras que apenas conta solicitações entrega pouco ao gestor: o que move a
+decisão é o **volume financeiro em jogo**. Por isso estendi a rota
+`/solicitacao/resumo` para, na **mesma requisição**, devolver — além das contagens
+por status — o **valor total aprovado**, o **valor total pendente**, o **valor
+total estimado** e o **volume de insumos** solicitados, renderizados em uma segunda
+malha de cards no Dashboard (com formatação BRL e ícones do `lucide-react`). A
+escolha técnica foi resolver tudo em **uma única consulta SQL agregada**
+(`SUM` + `CASE WHEN` sobre um `LEFT JOIN` com `solicitacao_item`, e `COUNT(DISTINCT)`
+para que a multiplicação de linhas do JOIN não infle as contagens), evitando
+*round-trips* extras ao banco e *over-fetching* no front — mantendo o custo de uma
+única ida ao MySQL. Essa agregação transforma o Dashboard de um placar operacional
+em uma ferramenta de **tomada de decisão financeira** (priorização de orçamento e
+visão de exposição pendente), o que justifica o tempo extra de desenvolvimento e a
+maior complexidade da query. A adição é **retrocompatível**: os quatro cards
+obrigatórios continuam intactos e as novas métricas vivem em um sub-objeto
+`financeiro` no envelope `{ "ok": true, "dados": { ... } }`.
+
 ---
 
 ## 7. Estrutura do projeto
