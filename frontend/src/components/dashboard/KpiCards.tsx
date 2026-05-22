@@ -33,17 +33,27 @@ export function KpiCards({ resumo, carregando }: Props) {
     // Responsividade: 1 col (mobile) -> 2x2 (sm) -> 4 (lg).
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {CARDS.map((card) => (
-        <Card key={card.chave}>
+        <Card
+          key={card.chave}
+          className="transition-shadow duration-200 hover:shadow-md"
+        >
           <CardContent className="flex items-center gap-4 p-5">
-            <div className={cn("flex h-12 w-12 items-center justify-center rounded-lg", card.fundo)}>
+            <div
+              className={cn(
+                "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl",
+                card.fundo,
+              )}
+            >
               <card.icone className={cn("h-6 w-6", card.cor)} />
             </div>
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">{card.rotulo}</p>
+              <p className="text-sm font-medium text-muted-foreground">
+                {card.rotulo}
+              </p>
               {carregando || !resumo ? (
-                <Skeleton className="h-7 w-10" />
+                <Skeleton className="h-8 w-12" />
               ) : (
-                <p className={cn("text-2xl font-bold tabular-nums", card.cor)}>
+                <p className={cn("text-3xl font-bold leading-none tabular-nums", card.cor)}>
                   {resumo[card.chave]}
                 </p>
               )}

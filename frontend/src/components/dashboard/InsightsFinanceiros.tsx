@@ -88,7 +88,10 @@ export function InsightsFinanceiros({ resumo, carregando }: Props) {
               : formatarNumero(valorBruto);
 
           return (
-            <Card key={card.chave}>
+            <Card
+              key={card.chave}
+              className="transition-shadow duration-200 hover:shadow-md"
+            >
               <CardContent className="flex items-start gap-4 p-5">
                 <div
                   className={cn(

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Plus, AlertTriangle } from "lucide-react";
+import { ArrowRight, ChevronRight, Plus, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -64,12 +64,20 @@ export function Dashboard() {
   }, [carregar]);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-muted-foreground">
-          Visão gerencial das solicitações de compra.
-        </p>
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
+            Dashboard
+          </h1>
+          <p className="text-muted-foreground">
+            Visão gerencial das solicitações de compra.
+          </p>
+        </div>
+        <Button variant="accent" onClick={() => setCriarAberto(true)}>
+          <Plus className="h-4 w-4" />
+          Nova solicitação
+        </Button>
       </div>
 
       <KpiCards resumo={resumo} carregando={carregando} />
@@ -77,71 +85,76 @@ export function Dashboard() {
       {/* Bônus analítico: segunda linha de cards financeiros */}
       {!erro && <InsightsFinanceiros resumo={resumo} carregando={carregando} />}
 
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
-          <CardTitle>Últimas solicitações</CardTitle>
-          <div className="flex gap-2">
-            <Button variant="accent" size="sm" onClick={() => setCriarAberto(true)}>
-              <Plus className="h-4 w-4" />
-              Nova
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => navigate("/solicitacoes")}
-            >
-              Ver todas
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+      <Card className="overflow-hidden">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-border/60">
+          <div className="space-y-0.5">
+            <CardTitle>Últimas solicitações</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Os 5 registros mais recentes.
+            </p>
           </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate("/solicitacoes")}
+          >
+            Ver todas
+            <ArrowRight className="h-4 w-4" />
+          </Button>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           {erro ? (
             <EstadoErro onTentar={() => void carregar()} />
           ) : (
-            <div className="rounded-lg border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Título</TableHead>
-                    <TableHead>Setor</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Data</TableHead>
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="pl-6">Título</TableHead>
+                  <TableHead>Setor</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Data</TableHead>
+                  <TableHead className="w-10 pr-6" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {carregando ? (
+                  <LinhasSkeleton />
+                ) : recentes.length === 0 ? (
+                  <TableRow className="hover:bg-transparent">
+                    <TableCell
+                      colSpan={5}
+                      className="py-12 text-center text-muted-foreground"
+                    >
+                      Nenhuma solicitação cadastrada ainda.
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {carregando ? (
-                    <LinhasSkeleton />
-                  ) : recentes.length === 0 ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={4}
-                        className="py-10 text-center text-muted-foreground"
-                      >
-                        Nenhuma solicitação cadastrada ainda.
+                ) : (
+                  recentes.map((s) => (
+                    <TableRow
+                      key={s.id}
+                      className="group cursor-pointer"
+                      onClick={() => setDetalheId(s.id)}
+                    >
+                      <TableCell className="pl-6 font-medium">
+                        {s.titulo}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {s.setor}
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge status={s.status} />
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums text-muted-foreground">
+                        {formatarData(s.criado_em)}
+                      </TableCell>
+                      <TableCell className="pr-6 text-right">
+                        <ChevronRight className="ml-auto h-4 w-4 text-muted-foreground/40 transition-all group-hover:translate-x-0.5 group-hover:text-foreground" />
                       </TableCell>
                     </TableRow>
-                  ) : (
-                    recentes.map((s) => (
-                      <TableRow
-                        key={s.id}
-                        className="cursor-pointer"
-                        onClick={() => setDetalheId(s.id)}
-                      >
-                        <TableCell className="font-medium">{s.titulo}</TableCell>
-                        <TableCell>{s.setor}</TableCell>
-                        <TableCell>
-                          <StatusBadge status={s.status} />
-                        </TableCell>
-                        <TableCell className="text-right text-muted-foreground">
-                          {formatarData(s.criado_em)}
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+                  ))
+                )}
+              </TableBody>
+            </Table>
           )}
         </CardContent>
       </Card>
@@ -165,11 +178,12 @@ function LinhasSkeleton() {
   return (
     <>
       {Array.from({ length: 5 }).map((_, i) => (
-        <TableRow key={i}>
-          <TableCell><Skeleton className="h-4 w-40" /></TableCell>
+        <TableRow key={i} className="hover:bg-transparent">
+          <TableCell className="pl-6"><Skeleton className="h-4 w-40" /></TableCell>
           <TableCell><Skeleton className="h-4 w-20" /></TableCell>
           <TableCell><Skeleton className="h-5 w-24 rounded-full" /></TableCell>
           <TableCell className="text-right"><Skeleton className="ml-auto h-4 w-20" /></TableCell>
+          <TableCell className="pr-6" />
         </TableRow>
       ))}
     </>
