@@ -5,10 +5,12 @@ import { Header } from "@/components/Header";
 /** Layout das telas autenticadas: cabeçalho fixo + conteúdo. */
 export function AppLayout() {
   return (
-    <div className="min-h-screen bg-secondary/30">
+    <div className="flex min-h-screen flex-col bg-background">
       <Header />
-      <main className="container px-4 py-6">
-        <Outlet />
+      <main className="container flex-1 px-4 py-6 md:py-8">
+        <div className="animate-fade-up">
+          <Outlet />
+        </div>
       </main>
     </div>
   );
