@@ -1,0 +1,225 @@
+import { useEffect, useState } from "react";
+import { Check, X } from "lucide-react";
+import { toast } from "sonner";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { StatusBadge } from "@/components/StatusBadge";
+import { ConfirmarDecisao } from "@/components/solicitacao/ConfirmarDecisao";
+import { ROTULO_PRIORIDADE, solicitacoesApi } from "@/lib/solicitacoes";
+import { ApiError } from "@/lib/api";
+import { formatarData, formatarMoeda } from "@/lib/utils";
+import type { AcaoDecisao, SolicitacaoDetalhe } from "@/types";
+
+interface Props {
+  id: number | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onDecidido: () => void;
+}
+
+export function DetalheSolicitacaoDialog({
+  id,
+  open,
+  onOpenChange,
+  onDecidido,
+}: Props) {
+  const [carregando, setCarregando] = useState(false);
+  const [solicitacao, setSolicitacao] = useState<SolicitacaoDetalhe | null>(null);
+  const [decidindo, setDecidindo] = useState(false);
+
+  useEffect(() => {
+    if (!open || id === null) {
+      return;
+    }
+    let ativo = true;
+    setCarregando(true);
+    setSolicitacao(null);
+    solicitacoesApi
+      .obter(id)
+      .then((dados) => {
+        if (ativo) setSolicitacao(dados);
+      })
+      .catch((erro) => {
+        toast.error(
+          erro instanceof ApiError ? erro.message : "Falha ao carregar detalhes.",
+        );
+        onOpenChange(false);
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [id, open, onOpenChange]);
+
+  async function decidir(acao: AcaoDecisao, justificativa?: string) {
+    if (id === null) return;
+    setDecidindo(true);
+    try {
+      const atualizada = await solicitacoesApi.decidir(id, acao, justificativa);
+      setSolicitacao(atualizada);
+      toast.success(
+        acao === "aprovar" ? "Solicitação aprovada." : "Solicitação rejeitada.",
+      );
+      onDecidido();
+    } catch (erro) {
+      toast.error(
+        erro instanceof ApiError ? erro.message : "Falha ao registrar a decisão.",
+      );
+    } finally {
+      setDecidindo(false);
+    }
+  }
+
+  const total =
+    solicitacao?.itens.reduce(
+      (soma, item) => soma + item.quantidade * item.preco_estimado,
+      0,
+    ) ?? 0;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Detalhes da solicitação</DialogTitle>
+          <DialogDescription>
+            Panorama geral e itens vinculados.
+          </DialogDescription>
+        </DialogHeader>
+
+        {carregando || !solicitacao ? (
+          <DetalheSkeleton />
+        ) : (
+          <div className="space-y-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="text-lg font-semibold">{solicitacao.titulo}</h3>
+                <StatusBadge status={solicitacao.status} />
+              </div>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                <Campo rotulo="Setor" valor={solicitacao.setor} />
+                <Campo
+                  rotulo="Prioridade"
+                  valor={ROTULO_PRIORIDADE[solicitacao.prioridade]}
+                />
+                <Campo
+                  rotulo="Criada em"
+                  valor={formatarData(solicitacao.criado_em)}
+                />
+                <Campo rotulo="Total estimado" valor={formatarMoeda(total)} />
+              </dl>
+              {solicitacao.status === "rejeitada" &&
+                solicitacao.justificativa_decisao && (
+                  <div className="rounded-md border border-status-rejeitada/30 bg-status-rejeitada/5 p-3 text-sm">
+                    <span className="font-medium text-status-rejeitada">
+                      Justificativa da rejeição:{" "}
+                    </span>
+                    {solicitacao.justificativa_decisao}
+                  </div>
+                )}
+            </div>
+
+            <div className="rounded-lg border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Descrição</TableHead>
+                    <TableHead className="text-right">Qtd.</TableHead>
+                    <TableHead className="text-right">Preço unit.</TableHead>
+                    <TableHead className="text-right">Subtotal</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {solicitacao.itens.map((item) => (
+                    <TableRow key={item.id}>
+                      <TableCell className="font-medium">
+                        {item.descricao}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {item.quantidade}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {formatarMoeda(item.preco_estimado)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {formatarMoeda(item.quantidade * item.preco_estimado)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* Gatilhos de decisão expostos apenas se status = pendente */}
+            {solicitacao.status === "pendente" && (
+              <DialogFooter className="gap-2">
+                <ConfirmarDecisao
+                  acao="rejeitar"
+                  enviando={decidindo}
+                  onConfirmar={(justificativa) => decidir("rejeitar", justificativa)}
+                >
+                  <Button variant="destructive" disabled={decidindo}>
+                    <X className="h-4 w-4" />
+                    Rejeitar
+                  </Button>
+                </ConfirmarDecisao>
+                <ConfirmarDecisao
+                  acao="aprovar"
+                  enviando={decidindo}
+                  onConfirmar={() => decidir("aprovar")}
+                >
+                  <Button variant="accent" disabled={decidindo}>
+                    <Check className="h-4 w-4" />
+                    Aprovar
+                  </Button>
+                </ConfirmarDecisao>
+              </DialogFooter>
+            )}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function Campo({ rotulo, valor }: { rotulo: string; valor: string }) {
+  return (
+    <div>
+      <dt className="text-muted-foreground">{rotulo}</dt>
+      <dd className="font-medium">{valor}</dd>
+    </div>
+  );
+}
+
+function DetalheSkeleton() {
+  return (
+    <div className="space-y-4">
+      <Skeleton className="h-6 w-2/3" />
+      <div className="grid grid-cols-2 gap-3">
+        <Skeleton className="h-10" />
+        <Skeleton className="h-10" />
+        <Skeleton className="h-10" />
+        <Skeleton className="h-10" />
+      </div>
+      <Skeleton className="h-32 w-full" />
+    </div>
+  );
+}
