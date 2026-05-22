@@ -35,6 +35,7 @@ import {
 } from "@/schemas/solicitacao";
 import { solicitacoesApi } from "@/lib/solicitacoes";
 import { ApiError } from "@/lib/api";
+import { formatarMoeda } from "@/lib/utils";
 
 interface Props {
   open: boolean;
@@ -61,6 +62,14 @@ export function CriarSolicitacaoDialog({ open, onOpenChange, onCriado }: Props) 
     control: form.control,
     name: "itens",
   });
+
+  // Prévia do total estimado, recalculada conforme o usuário digita.
+  const itensObservados = form.watch("itens");
+  const totalEstimado = (itensObservados ?? []).reduce((soma, item) => {
+    const quantidade = Number(item?.quantidade) || 0;
+    const preco = Number(item?.preco_estimado) || 0;
+    return soma + quantidade * preco;
+  }, 0);
 
   function fechar(aberto: boolean) {
     if (!aberto) form.reset();
@@ -247,6 +256,14 @@ export function CriarSolicitacaoDialog({ open, onOpenChange, onCriado }: Props) 
                     </div>
                   </div>
                 ))}
+              </div>
+
+              {/* Prévia do total estimado */}
+              <div className="flex items-center justify-between rounded-lg bg-muted/50 px-4 py-3 text-sm">
+                <span className="text-muted-foreground">Total estimado</span>
+                <span className="font-bold tabular-nums">
+                  {formatarMoeda(totalEstimado)}
+                </span>
               </div>
             </div>
 

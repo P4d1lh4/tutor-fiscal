@@ -24,7 +24,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { ConfirmarDecisao } from "@/components/solicitacao/ConfirmarDecisao";
 import { ROTULO_PRIORIDADE, solicitacoesApi } from "@/lib/solicitacoes";
 import { ApiError } from "@/lib/api";
-import { formatarData, formatarMoeda } from "@/lib/utils";
+import { cn, formatarData, formatarMoeda } from "@/lib/utils";
 import type { AcaoDecisao, SolicitacaoDetalhe } from "@/types";
 
 interface Props {
@@ -111,10 +111,12 @@ export function DetalheSolicitacaoDialog({
           <div className="space-y-5">
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">
-                <h3 className="text-lg font-semibold">{solicitacao.titulo}</h3>
+                <h3 className="text-lg font-semibold leading-snug">
+                  {solicitacao.titulo}
+                </h3>
                 <StatusBadge status={solicitacao.status} />
               </div>
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border text-sm sm:grid-cols-4">
                 <Campo rotulo="Setor" valor={solicitacao.setor} />
                 <Campo
                   rotulo="Prioridade"
@@ -124,11 +126,15 @@ export function DetalheSolicitacaoDialog({
                   rotulo="Criada em"
                   valor={formatarData(solicitacao.criado_em)}
                 />
-                <Campo rotulo="Total estimado" valor={formatarMoeda(total)} />
+                <Campo
+                  rotulo="Total estimado"
+                  valor={formatarMoeda(total)}
+                  destaque
+                />
               </dl>
               {solicitacao.status === "rejeitada" &&
                 solicitacao.justificativa_decisao && (
-                  <div className="rounded-md border border-status-rejeitada/30 bg-status-rejeitada/5 p-3 text-sm">
+                  <div className="rounded-lg border border-status-rejeitada/30 bg-status-rejeitada/5 p-3 text-sm">
                     <span className="font-medium text-status-rejeitada">
                       Justificativa da rejeição:{" "}
                     </span>
@@ -137,33 +143,44 @@ export function DetalheSolicitacaoDialog({
                 )}
             </div>
 
-            <div className="rounded-lg border">
+            <div className="overflow-hidden rounded-lg border">
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>Descrição</TableHead>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="pl-4">Descrição</TableHead>
                     <TableHead className="text-right">Qtd.</TableHead>
                     <TableHead className="text-right">Preço unit.</TableHead>
-                    <TableHead className="text-right">Subtotal</TableHead>
+                    <TableHead className="pr-4 text-right">Subtotal</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {solicitacao.itens.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell className="font-medium">
+                    <TableRow key={item.id} className="hover:bg-transparent">
+                      <TableCell className="pl-4 font-medium">
                         {item.descricao}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-right tabular-nums">
                         {item.quantidade}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-right tabular-nums text-muted-foreground">
                         {formatarMoeda(item.preco_estimado)}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="pr-4 text-right tabular-nums">
                         {formatarMoeda(item.quantidade * item.preco_estimado)}
                       </TableCell>
                     </TableRow>
                   ))}
+                  <TableRow className="border-t-2 bg-muted/40 hover:bg-muted/40">
+                    <TableCell
+                      colSpan={3}
+                      className="pl-4 text-right font-medium text-muted-foreground"
+                    >
+                      Total estimado
+                    </TableCell>
+                    <TableCell className="pr-4 text-right font-bold tabular-nums">
+                      {formatarMoeda(total)}
+                    </TableCell>
+                  </TableRow>
                 </TableBody>
               </Table>
             </div>
@@ -200,11 +217,26 @@ export function DetalheSolicitacaoDialog({
   );
 }
 
-function Campo({ rotulo, valor }: { rotulo: string; valor: string }) {
+function Campo({
+  rotulo,
+  valor,
+  destaque,
+}: {
+  rotulo: string;
+  valor: string;
+  destaque?: boolean;
+}) {
   return (
-    <div>
-      <dt className="text-muted-foreground">{rotulo}</dt>
-      <dd className="font-medium">{valor}</dd>
+    <div className="bg-card p-3">
+      <dt className="text-xs text-muted-foreground">{rotulo}</dt>
+      <dd
+        className={cn(
+          "mt-0.5 font-semibold tabular-nums",
+          destaque && "text-primary",
+        )}
+      >
+        {valor}
+      </dd>
     </div>
   );
 }

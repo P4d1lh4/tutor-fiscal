@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2, TriangleAlert } from "lucide-react";
+
+import { cn } from "@/lib/utils";
 
 import {
   AlertDialog,
@@ -50,6 +52,21 @@ export function ConfirmarDecisao({ acao, enviando, onConfirmar, children }: Prop
       <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
+          <span
+            className={cn(
+              "flex h-11 w-11 items-center justify-center rounded-full",
+              ehRejeicao
+                ? "bg-status-rejeitada/10 text-status-rejeitada"
+                : "bg-status-aprovada/10 text-status-aprovada",
+            )}
+            aria-hidden
+          >
+            {ehRejeicao ? (
+              <TriangleAlert className="h-5 w-5" />
+            ) : (
+              <CheckCircle2 className="h-5 w-5" />
+            )}
+          </span>
           <AlertDialogTitle>
             {ehRejeicao ? "Rejeitar solicitação?" : "Aprovar solicitação?"}
           </AlertDialogTitle>
