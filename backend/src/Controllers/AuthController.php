@@ -14,11 +14,15 @@ use App\Models\Usuario;
  */
 final class AuthController
 {
-    private Usuario $usuarios;
+    private ?Usuario $usuarios = null;
 
-    public function __construct()
+    /**
+     * Acesso preguiçoso ao model: a conexão com o banco só é aberta quando
+     * realmente necessária (ex.: logout e /me sem sessão não tocam o banco).
+     */
+    private function usuarios(): Usuario
     {
-        $this->usuarios = new Usuario();
+        return $this->usuarios ??= new Usuario();
     }
 
     /**
@@ -35,7 +39,7 @@ final class AuthController
             Response::erro('Informe e-mail e senha.', 422);
         }
 
-        $usuario = $this->usuarios->buscarPorEmail($email);
+        $usuario = $this->usuarios()->buscarPorEmail($email);
 
         // Mensagem genérica em qualquer falha (usuário inexistente OU senha
         // incorreta), para não revelar quais e-mails existem na base.
@@ -73,7 +77,7 @@ final class AuthController
             Response::erro('Não autenticado.', 401);
         }
 
-        $usuario = $this->usuarios->buscarPublicoPorId($id);
+        $usuario = $this->usuarios()->buscarPublicoPorId($id);
         if ($usuario === null) {
             // Sessão aponta para um usuário que não existe mais: limpa e nega.
             Session::destroy();
