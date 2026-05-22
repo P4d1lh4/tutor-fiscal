@@ -3,31 +3,34 @@
 @tailwind utilities;
 
 /*
- * Paleta corporativa Tutor Fiscal.
- * Primária: verde profundo (identidade da marca).
- * Acento:   verde-limão (CTA / destaques).
- * Status:   Pendente = âmbar | Aprovada = verde | Rejeitada = vermelho.
+ * Sistema de design Tutor Fiscal (tokens de marca).
+ * Superfície:  "papel" quente (#f0eee9) com cartões elevados quase brancos.
+ * Tinta:       verde-profundo (#0B1410) para alta legibilidade.
+ * Primária:    verde de marca (#0F6A35).
+ * Acento:      verde-limão (CTA / destaques).
+ * Status:      Pendente = âmbar | Aprovada = verde | Rejeitada = vermelho.
  */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 153 30% 12%;
+    /* Fundo "papel" quente + cartões elevados quase brancos */
+    --background: 40 24% 93%;
+    --foreground: 153 29% 7%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 153 30% 12%;
+    --card: 40 33% 99%;
+    --card-foreground: 153 29% 9%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 153 30% 12%;
+    --popover: 40 33% 99%;
+    --popover-foreground: 153 29% 9%;
 
-    /* Verde profundo da marca */
-    --primary: 153 58% 15%;
-    --primary-foreground: 84 70% 96%;
+    /* Verde de marca (#0F6A35) */
+    --primary: 145 72% 22%;
+    --primary-foreground: 80 60% 96%;
 
-    --secondary: 150 20% 96%;
-    --secondary-foreground: 153 40% 18%;
+    --secondary: 40 20% 90%;
+    --secondary-foreground: 153 35% 16%;
 
-    --muted: 150 16% 96%;
-    --muted-foreground: 153 10% 40%;
+    --muted: 40 18% 91%;
+    --muted-foreground: 153 8% 38%;
 
     /* Verde-limão de acento */
     --accent: 83 78% 55%;
@@ -36,15 +39,15 @@
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 150 16% 88%;
-    --input: 150 16% 88%;
-    --ring: 153 58% 25%;
+    --border: 40 14% 85%;
+    --input: 40 14% 85%;
+    --ring: 145 72% 28%;
 
-    --radius: 0.65rem;
+    --radius: 0.75rem;
 
     /* Status corporativos */
-    --status-pendente: 38 92% 50%;
-    --status-aprovada: 142 71% 40%;
+    --status-pendente: 38 92% 48%;
+    --status-aprovada: 145 68% 33%;
     --status-rejeitada: 0 72% 51%;
   }
 
@@ -90,5 +93,9 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  /* Números (KPIs, valores, tabelas) com largura tabular para alinhamento. */
+  .tabular-nums {
+    font-feature-settings: "tnum" 1;
   }
 }
