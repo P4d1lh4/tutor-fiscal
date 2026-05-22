@@ -42,11 +42,20 @@ export interface SolicitacaoDetalhe extends SolicitacaoResumo {
   itens: SolicitacaoItem[];
 }
 
+/** Insights financeiros agregados (bônus analítico do Dashboard). */
+export interface ResumoFinanceiro {
+  valor_aprovado: number;
+  valor_pendente: number;
+  valor_total: number;
+  volume_itens: number;
+}
+
 export interface ResumoKpis {
   total: number;
   pendente: number;
   aprovada: number;
   rejeitada: number;
+  financeiro: ResumoFinanceiro;
 }
 
 export interface ListagemPaginada {

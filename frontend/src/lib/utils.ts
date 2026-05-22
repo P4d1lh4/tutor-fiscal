@@ -20,3 +20,8 @@ export function formatarMoeda(valor: number): string {
     currency: "BRL",
   });
 }
+
+/** Formata um número genérico no padrão pt-BR (até 2 casas, sem zeros à toa). */
+export function formatarNumero(valor: number): string {
+  return valor.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+}

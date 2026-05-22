@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
 import type { ResumoKpis } from "@/types";
 
 interface CardConfig {
-  chave: keyof ResumoKpis;
+  // Apenas as chaves de contagem (numéricas) — exclui o sub-objeto financeiro.
+  chave: "total" | "pendente" | "aprovada" | "rejeitada";
   rotulo: string;
   icone: LucideIcon;
   // Classes de cor (texto/fundo do ícone) por status corporativo.

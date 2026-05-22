@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { KpiCards } from "@/components/dashboard/KpiCards";
+import { InsightsFinanceiros } from "@/components/dashboard/InsightsFinanceiros";
 import { StatusBadge } from "@/components/StatusBadge";
 import { CriarSolicitacaoDialog } from "@/components/solicitacao/CriarSolicitacaoDialog";
 import { DetalheSolicitacaoDialog } from "@/components/solicitacao/DetalheSolicitacaoDialog";
@@ -72,6 +73,9 @@ export function Dashboard() {
       </div>
 
       <KpiCards resumo={resumo} carregando={carregando} />
+
+      {/* Bônus analítico: segunda linha de cards financeiros */}
+      {!erro && <InsightsFinanceiros resumo={resumo} carregando={carregando} />}
 
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
