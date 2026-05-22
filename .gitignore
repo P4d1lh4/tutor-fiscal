@@ -27,3 +27,8 @@ Thumbs.db
 
 # PHP
 backend/php_errors.log
+
+# Material de referencia do desafio (nao versionar)
+*.pdf
+/Tutor Fiscal.html
+/layout/
