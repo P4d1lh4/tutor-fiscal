@@ -94,10 +94,12 @@ export function Solicitacoes() {
   const total = dados?.total ?? 0;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Solicitações</h1>
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
+            Solicitações
+          </h1>
           <p className="text-muted-foreground">
             Listagem completa do fluxo de compras.
           </p>
@@ -108,12 +110,13 @@ export function Solicitacoes() {
         </Button>
       </div>
 
-      <Card>
-        <CardHeader className="space-y-4">
+      <Card className="overflow-hidden">
+        {/* Barra de filtros */}
+        <CardHeader className="border-b border-border/60">
           <CardTitle className="sr-only">Filtros</CardTitle>
           <div className="flex flex-col gap-3 sm:flex-row">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Buscar por título..."
                 className="pl-9"
@@ -139,86 +142,96 @@ export function Solicitacoes() {
             </Select>
           </div>
         </CardHeader>
-        <CardContent className="space-y-4">
+
+        <CardContent className="p-0">
           {erro ? (
             <EstadoErro onTentar={() => void carregar()} />
           ) : (
-            <>
-              <div className="rounded-lg border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Título</TableHead>
-                      <TableHead>Setor</TableHead>
-                      <TableHead>Prioridade</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Data</TableHead>
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="pl-6">Título</TableHead>
+                  <TableHead>Setor</TableHead>
+                  <TableHead>Prioridade</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Data</TableHead>
+                  <TableHead className="w-10 pr-6" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {carregando ? (
+                  <LinhasSkeleton />
+                ) : itens.length === 0 ? (
+                  <TableRow className="hover:bg-transparent">
+                    <TableCell
+                      colSpan={6}
+                      className="py-12 text-center text-muted-foreground"
+                    >
+                      Nenhuma solicitação encontrada para os filtros atuais.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  itens.map((s) => (
+                    <TableRow
+                      key={s.id}
+                      className="group cursor-pointer"
+                      onClick={() => setDetalheId(s.id)}
+                    >
+                      <TableCell className="pl-6 font-medium">
+                        {s.titulo}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {s.setor}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {ROTULO_PRIORIDADE[s.prioridade]}
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge status={s.status} />
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums text-muted-foreground">
+                        {formatarData(s.criado_em)}
+                      </TableCell>
+                      <TableCell className="pr-6 text-right">
+                        <ChevronRight className="ml-auto h-4 w-4 text-muted-foreground/40 transition-all group-hover:translate-x-0.5 group-hover:text-foreground" />
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {carregando ? (
-                      <LinhasSkeleton />
-                    ) : itens.length === 0 ? (
-                      <TableRow>
-                        <TableCell
-                          colSpan={5}
-                          className="py-10 text-center text-muted-foreground"
-                        >
-                          Nenhuma solicitação encontrada para os filtros atuais.
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      itens.map((s) => (
-                        <TableRow
-                          key={s.id}
-                          className="cursor-pointer"
-                          onClick={() => setDetalheId(s.id)}
-                        >
-                          <TableCell className="font-medium">{s.titulo}</TableCell>
-                          <TableCell>{s.setor}</TableCell>
-                          <TableCell>{ROTULO_PRIORIDADE[s.prioridade]}</TableCell>
-                          <TableCell>
-                            <StatusBadge status={s.status} />
-                          </TableCell>
-                          <TableCell className="text-right text-muted-foreground">
-                            {formatarData(s.criado_em)}
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm text-muted-foreground">
-                  {total} {total === 1 ? "registro" : "registros"}
-                  {totalPaginas > 0 && ` · página ${pagina} de ${totalPaginas}`}
-                </p>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPagina((p) => Math.max(1, p - 1))}
-                    disabled={carregando || pagina <= 1}
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                    Anterior
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPagina((p) => p + 1)}
-                    disabled={carregando || pagina >= totalPaginas}
-                  >
-                    Próxima
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            </>
+                  ))
+                )}
+              </TableBody>
+            </Table>
           )}
         </CardContent>
+
+        {/* Rodapé de paginação */}
+        {!erro && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 px-6 py-4">
+            <p className="text-sm text-muted-foreground">
+              {total} {total === 1 ? "registro" : "registros"}
+              {totalPaginas > 0 && ` · página ${pagina} de ${totalPaginas}`}
+            </p>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPagina((p) => Math.max(1, p - 1))}
+                disabled={carregando || pagina <= 1}
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Anterior
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPagina((p) => p + 1)}
+                disabled={carregando || pagina >= totalPaginas}
+              >
+                Próxima
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        )}
       </Card>
 
       <CriarSolicitacaoDialog
@@ -240,12 +253,13 @@ function LinhasSkeleton() {
   return (
     <>
       {Array.from({ length: 8 }).map((_, i) => (
-        <TableRow key={i}>
-          <TableCell><Skeleton className="h-4 w-44" /></TableCell>
+        <TableRow key={i} className="hover:bg-transparent">
+          <TableCell className="pl-6"><Skeleton className="h-4 w-44" /></TableCell>
           <TableCell><Skeleton className="h-4 w-20" /></TableCell>
           <TableCell><Skeleton className="h-4 w-16" /></TableCell>
           <TableCell><Skeleton className="h-5 w-24 rounded-full" /></TableCell>
           <TableCell className="text-right"><Skeleton className="ml-auto h-4 w-20" /></TableCell>
+          <TableCell className="pr-6" />
         </TableRow>
       ))}
     </>
