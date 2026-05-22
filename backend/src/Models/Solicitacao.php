@@ -25,28 +25,53 @@ final class Solicitacao
     }
 
     /**
-     * Somatório agrupado por status para os cards do Dashboard.
+     * Resumo do Dashboard em uma única passada no banco: contagens por status
+     * + insights financeiros agregados (valor aprovado/pendente, valor total
+     * estimado e volume de itens).
      *
-     * @return array{total:int,pendente:int,aprovada:int,rejeitada:int}
+     * O LEFT JOIN com solicitacao_item permite somar `quantidade * preco_estimado`,
+     * e o COUNT(DISTINCT s.id) impede que a multiplicação de linhas do JOIN
+     * (1 solicitação → N itens) infle as contagens. Solicitações sem itens
+     * continuam contabilizadas (JOIN à esquerda) contribuindo com 0 nos valores.
+     *
+     * Consulta estática, sem entrada do usuário — logo, sem superfície para
+     * SQL injection (e, por não ter parâmetros, dispensa bind).
+     *
+     * @return array{
+     *   total:int, pendente:int, aprovada:int, rejeitada:int,
+     *   financeiro: array{valor_aprovado:float, valor_pendente:float, valor_total:float, volume_itens:float}
+     * }
      */
     public function resumo(): array
     {
-        $stmt = $this->db->query(
-            'SELECT status, COUNT(*) AS qtd FROM solicitacao GROUP BY status'
-        );
-        $rows = $stmt->fetchAll();
+        $sql = "SELECT
+                    COUNT(DISTINCT s.id)                                                   AS total,
+                    COUNT(DISTINCT CASE WHEN s.status = 'pendente'  THEN s.id END)          AS pendente,
+                    COUNT(DISTINCT CASE WHEN s.status = 'aprovada'  THEN s.id END)          AS aprovada,
+                    COUNT(DISTINCT CASE WHEN s.status = 'rejeitada' THEN s.id END)          AS rejeitada,
+                    COALESCE(SUM(CASE WHEN s.status = 'aprovada'
+                                      THEN i.quantidade * i.preco_estimado END), 0)         AS valor_aprovado,
+                    COALESCE(SUM(CASE WHEN s.status = 'pendente'
+                                      THEN i.quantidade * i.preco_estimado END), 0)         AS valor_pendente,
+                    COALESCE(SUM(i.quantidade * i.preco_estimado), 0)                       AS valor_total,
+                    COALESCE(SUM(i.quantidade), 0)                                          AS volume_itens
+                FROM solicitacao s
+                LEFT JOIN solicitacao_item i ON i.solicitacao_id = s.id";
 
-        $resumo = ['total' => 0, 'pendente' => 0, 'aprovada' => 0, 'rejeitada' => 0];
-        foreach ($rows as $row) {
-            $status = (string) $row['status'];
-            $qtd = (int) $row['qtd'];
-            if (isset($resumo[$status])) {
-                $resumo[$status] = $qtd;
-            }
-            $resumo['total'] += $qtd;
-        }
+        $row = $this->db->query($sql)->fetch() ?: [];
 
-        return $resumo;
+        return [
+            'total'     => (int) ($row['total'] ?? 0),
+            'pendente'  => (int) ($row['pendente'] ?? 0),
+            'aprovada'  => (int) ($row['aprovada'] ?? 0),
+            'rejeitada' => (int) ($row['rejeitada'] ?? 0),
+            'financeiro' => [
+                'valor_aprovado' => (float) ($row['valor_aprovado'] ?? 0),
+                'valor_pendente' => (float) ($row['valor_pendente'] ?? 0),
+                'valor_total'    => (float) ($row['valor_total'] ?? 0),
+                'volume_itens'   => (float) ($row['volume_itens'] ?? 0),
+            ],
+        ];
     }
 
     /**
