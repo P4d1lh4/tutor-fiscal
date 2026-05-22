@@ -8,7 +8,11 @@ frontend/dist-ssr/
 
 # Environment / secrets (NUNCA versionar)
 backend/.env
+frontend/.env
 *.local
+
+# TypeScript incremental build info
+*.tsbuildinfo
 
 # Logs
 *.log
