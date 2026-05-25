@@ -101,7 +101,7 @@ export function CriarSolicitacaoDialog({ open, onOpenChange, onCriado }: Props) 
 
   return (
     <Dialog open={open} onOpenChange={fechar}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Nova solicitação de compra</DialogTitle>
           <DialogDescription>
@@ -190,69 +190,93 @@ export function CriarSolicitacaoDialog({ open, onOpenChange, onCriado }: Props) 
                 {fields.map((item, index) => (
                   <div
                     key={item.id}
-                    className="grid gap-3 rounded-lg border bg-muted/30 p-3 sm:grid-cols-[1fr_7rem_8rem_auto]"
+                    className="space-y-3 rounded-lg border bg-muted/30 p-3"
                   >
-                    <FormField
-                      control={form.control}
-                      name={`itens.${index}.descricao`}
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-xs">Descrição</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Descrição do item" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name={`itens.${index}.quantidade`}
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-xs">Qtd.</FormLabel>
-                          <FormControl>
-                            <Input
-                              type="number"
-                              step="0.01"
-                              min="0"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name={`itens.${index}.preco_estimado`}
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-xs">Preço (R$)</FormLabel>
-                          <FormControl>
-                            <Input
-                              type="number"
-                              step="0.01"
-                              min="0"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <div className="flex items-end">
+                    {/* Cabeçalho do item: rótulo + remover (visível em mobile) */}
+                    <div className="flex items-center justify-between sm:hidden">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        Item {index + 1}
+                      </span>
                       <Button
                         type="button"
                         variant="ghost"
-                        size="icon"
-                        className="text-destructive hover:bg-destructive/10"
+                        size="sm"
+                        className="h-7 px-2 text-destructive hover:bg-destructive/10"
                         onClick={() => remove(index)}
                         disabled={fields.length === 1}
                         aria-label="Remover item"
                       >
                         <Trash2 className="h-4 w-4" />
+                        Remover
                       </Button>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-[1fr_6rem_7rem_auto]">
+                      <FormField
+                        control={form.control}
+                        name={`itens.${index}.descricao`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-xs">Descrição</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Descrição do item" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name={`itens.${index}.quantidade`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-xs">Qtd.</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="number"
+                                inputMode="decimal"
+                                step="0.01"
+                                min="0"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name={`itens.${index}.preco_estimado`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-xs">Preço (R$)</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="number"
+                                inputMode="decimal"
+                                step="0.01"
+                                min="0"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      {/* Botão "remover" em sm+ continua ao lado dos inputs */}
+                      <div className="hidden items-end sm:flex">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="text-destructive hover:bg-destructive/10"
+                          onClick={() => remove(index)}
+                          disabled={fields.length === 1}
+                          aria-label="Remover item"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -267,16 +291,21 @@ export function CriarSolicitacaoDialog({ open, onOpenChange, onCriado }: Props) 
               </div>
             </div>
 
-            <DialogFooter>
+            <DialogFooter className="gap-2 sm:gap-0">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => fechar(false)}
                 disabled={enviando}
+                className="w-full sm:w-auto"
               >
                 Cancelar
               </Button>
-              <Button type="submit" disabled={enviando}>
+              <Button
+                type="submit"
+                disabled={enviando}
+                className="w-full sm:w-auto"
+              >
                 {enviando && <Loader2 className="h-4 w-4 animate-spin" />}
                 {enviando ? "Salvando..." : "Criar solicitação"}
               </Button>

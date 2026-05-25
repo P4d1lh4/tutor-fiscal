@@ -82,8 +82,10 @@ export function Dashboard() {
     // Quebra do `container` do AppLayout (max 1400px) — o quadro com 5
     // colunas + sidebar precisa de mais respiro em telas largas. Mantém um
     // teto de 1600px no conteúdo para não esticar demais em ultrawide.
-    <div className="mx-[calc(50%-50vw)] w-screen px-4 sm:px-6 xl:px-8">
-      <div className="mx-auto max-w-[1600px] space-y-6">
+    // Em mobile, ficamos dentro do container (sem breakout) para evitar
+    // overflow lateral em telas estreitas.
+    <div className="md:mx-[calc(50%-50vw)] md:w-screen md:px-6 xl:px-8">
+      <div className="mx-auto max-w-[1600px] space-y-5 sm:space-y-6">
         <PipelineHeader onNova={() => setCriarAberto(true)} />
 
         <KpiCards resumo={resumo} carregando={carregando} />

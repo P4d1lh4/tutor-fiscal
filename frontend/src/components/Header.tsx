@@ -21,23 +21,31 @@ const NAV: ItemNav[] = [
 ];
 
 /** Links de navegação primária (reutilizado no desktop e na barra mobile). */
-function NavLinks() {
+function NavLinks({ variant = "desktop" }: { variant?: "desktop" | "mobile" }) {
   return (
-    <nav className="flex items-center gap-1">
+    <nav
+      className={cn(
+        "flex items-center gap-1",
+        variant === "mobile" && "w-full justify-around gap-0",
+      )}
+    >
       {NAV.map(({ to, label, icone: Icone }) => (
         <NavLink
           key={to}
           to={to}
           className={({ isActive }) =>
             cn(
-              "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "flex items-center gap-2 rounded-lg text-sm font-medium transition-colors",
+              variant === "mobile"
+                ? "flex-1 justify-center px-2 py-2"
+                : "px-3 py-2",
               isActive
                 ? "bg-primary/10 text-primary"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )
           }
         >
-          <Icone className="h-4 w-4" />
+          <Icone className="h-4 w-4 shrink-0" />
           {label}
         </NavLink>
       ))}
@@ -69,7 +77,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-md">
-      <div className="container flex h-16 items-center gap-4 px-4">
+      <div className="container flex h-14 items-center gap-3 sm:h-16 sm:gap-4">
         <Logo />
 
         <div className="mx-1 hidden h-6 w-px bg-border md:block" aria-hidden />
@@ -77,12 +85,15 @@ export function Header() {
           <NavLinks />
         </div>
 
-        <div className="ml-auto flex items-center gap-3">
-          <div className="hidden items-center gap-2.5 sm:flex">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2.5">
+            <span
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
+              title={usuario?.email}
+            >
               {iniciais}
             </span>
-            <div className="leading-tight">
+            <div className="hidden leading-tight sm:block">
               <span className="block text-sm font-medium text-foreground">
                 {primeiroNome}
               </span>
@@ -96,6 +107,8 @@ export function Header() {
             size="sm"
             onClick={handleLogout}
             disabled={saindo}
+            aria-label="Sair"
+            className="px-2 sm:px-3"
           >
             <LogOut className="h-4 w-4" />
             <span className="hidden sm:inline">Sair</span>
@@ -104,8 +117,8 @@ export function Header() {
       </div>
 
       {/* Navegação em barra própria no mobile */}
-      <div className="border-t border-border/70 px-3 py-2 md:hidden">
-        <NavLinks />
+      <div className="border-t border-border/70 px-2 py-1.5 md:hidden">
+        <NavLinks variant="mobile" />
       </div>
     </header>
   );

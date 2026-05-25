@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Tutor Fiscal — Módulo de Compras · Documentação Técnica</title>
+<style>
+  @page {
+    size: A4;
+    margin: 22mm 18mm 22mm 18mm;
+    @bottom-right {
+      content: "Página " counter(page) " de " counter(pages);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 9pt;
+      color: #555;
+    }
+    @bottom-left {
+      content: "Tutor Fiscal — Módulo de Compras";
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 9pt;
+      color: #555;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    font-size: 11pt;
+    line-height: 1.55;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    background: #fff;
+  }
+
+  /* -------- Cabeçalho do documento (substitui a capa) -------- */
+  .cabecalho {
+    border-bottom: 2px solid #000;
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+  }
+  .cabecalho h1 {
+    font-size: 22pt;
+    margin: 0 0 4px 0;
+    font-weight: 700;
+    color: #000;
+    border: 0;
+    padding: 0;
+  }
+  .cabecalho .subtitulo {
+    font-size: 11.5pt;
+    color: #333;
+    font-weight: 500;
+  }
+  .cabecalho .meta {
+    margin-top: 10px;
+    font-size: 9.5pt;
+    color: #555;
+  }
+
+  /* -------- Sumário -------- */
+  .sumario {
+    page-break-after: always;
+  }
+  .sumario h2 {
+    color: #000;
+    border-bottom: 2px solid #000;
+    padding-bottom: 6px;
+    margin-bottom: 22px;
+  }
+  .sumario ol {
+    list-style: none;
+    padding: 0;
+    counter-reset: tocitem;
+  }
+  .sumario li {
+    counter-increment: tocitem;
+    padding: 9px 0;
+    border-bottom: 1px dotted #999;
+    display: flex;
+    align-items: baseline;
+    font-size: 11.5pt;
+  }
+  .sumario li::before {
+    content: counter(tocitem) ".";
+    color: #000;
+    font-weight: 700;
+    margin-right: 12px;
+    min-width: 28px;
+  }
+  .sumario li strong { color: #000; }
+  .sumario li small {
+    color: #555;
+    margin-left: 8px;
+    font-weight: 400;
+  }
+
+  /* -------- Conteúdo -------- */
+  h1, h2, h3, h4 {
+    color: #000;
+    line-height: 1.25;
+  }
+  h2 {
+    font-size: 20pt;
+    margin: 0 0 18px 0;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #000;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 14pt;
+    margin: 26px 0 10px 0;
+    color: #000;
+    page-break-after: avoid;
+  }
+  h4 {
+    font-size: 12pt;
+    margin: 16px 0 6px 0;
+    color: #000;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 12px 0; text-align: justify; }
+  ul, ol { margin: 0 0 14px 0; padding-left: 22px; }
+  li { margin-bottom: 4px; }
+  strong { color: #000; font-weight: 700; }
+
+  .secao {
+    page-break-before: always;
+  }
+  .secao:first-of-type { page-break-before: auto; }
+
+  /* -------- Componentes -------- */
+  code {
+    font-family: "Consolas", "Courier New", monospace;
+    background: #f0f0f0;
+    color: #000;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 0.92em;
+    border: 1px solid #ccc;
+  }
+  pre {
+    background: #f5f5f5;
+    color: #000;
+    padding: 12px 14px;
+    border-radius: 4px;
+    font-size: 9.5pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    page-break-inside: avoid;
+    margin: 12px 0;
+    border: 1px solid #999;
+    border-left: 3px solid #000;
+  }
+  pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    border: 0;
+    font-size: 1em;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 10pt;
+    page-break-inside: avoid;
+  }
+  th {
+    background: #000;
+    color: #fff;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: 600;
+    border: 1px solid #000;
+  }
+  td {
+    padding: 8px 12px;
+    border: 1px solid #999;
+    vertical-align: top;
+    color: #000;
+  }
+  tr:nth-child(even) td { background: #f5f5f5; }
+
+  .destaque {
+    background: #f0f0f0;
+    border-left: 3px solid #000;
+    padding: 12px 16px;
+    margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  .destaque-tit {
+    font-weight: 700;
+    color: #000;
+    margin-bottom: 6px;
+    font-size: 11pt;
+  }
+  .aviso {
+    background: #f5f5f5;
+    border-left: 3px solid #666;
+    padding: 12px 16px;
+    margin: 14px 0;
+    font-size: 10pt;
+  }
+  .nota {
+    background: #fafafa;
+    border-left: 3px solid #333;
+    padding: 12px 16px;
+    margin: 14px 0;
+    font-size: 10pt;
+  }
+
+  .grid-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .card {
+    border: 1px solid #999;
+    padding: 12px 14px;
+    background: #fff;
+    page-break-inside: avoid;
+  }
+  .card-tit {
+    font-weight: 700;
+    color: #000;
+    font-size: 11pt;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #000;
+    padding-bottom: 4px;
+    display: inline-block;
+  }
+  .card-desc {
+    font-size: 10pt;
+    color: #222;
+    line-height: 1.5;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border: 1px solid #000;
+    font-size: 8.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: #000;
+    background: #fff;
+  }
+
+  .endpoint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f5f5f5;
+    border: 1px solid #ccc;
+    padding: 6px 10px;
+    margin: 6px 0;
+    font-family: "Consolas", monospace;
+    font-size: 9.5pt;
+    color: #000;
+  }
+  .endpoint .method {
+    background: #000;
+    color: #fff;
+    padding: 2px 8px;
+    font-weight: 700;
+    font-size: 8.5pt;
+  }
+  .endpoint .auth-yes,
+  .endpoint .auth-no {
+    color: #000;
+    font-weight: 700;
+  }
+
+  .diagrama {
+    border: 1px dashed #666;
+    background: #fafafa;
+    padding: 14px;
+    text-align: left;
+    font-family: "Consolas", monospace;
+    font-size: 9pt;
+    line-height: 1.55;
+    margin: 14px 0;
+    white-space: pre;
+    color: #000;
+    page-break-inside: avoid;
+  }
+
+  .rodape-fim {
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 2px solid #000;
+    text-align: center;
+    color: #333;
+    font-size: 9.5pt;
+  }
+  .rodape-fim strong { color: #000; }
+
+  @media print {
+    .grid-cards { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== CABEÇALHO ===================== -->
+<header class="cabecalho">
+  <h1>Tutor Fiscal — Módulo de Compras</h1>
+  <div class="subtitulo">Documentação Técnica · Sistema Full-Stack</div>
+  <div class="meta">
+    Mini-sistema de gestão de Solicitações de Compra com autenticação, dashboard analítico,
+    quadro Kanban e fluxo decisório (aprovar / rejeitar). Construído do zero, sem
+    frameworks de backend e sem bibliotecas de estado global.
+  </div>
+</header>
+
+<!-- ===================== SUMÁRIO ===================== -->
+<section class="sumario">
+  <h2>Sumário</h2>
+  <ol>
+    <li><strong>Visão Geral do Projeto</strong> <small>— propósito, escopo e contexto</small></li>
+    <li><strong>Arquitetura da Solução</strong> <small>— camadas, fluxo de dados e diagrama</small></li>
+    <li><strong>Stack Tecnológica</strong> <small>— frameworks, bibliotecas e justificativas</small></li>
+    <li><strong>Modelo de Dados</strong> <small>— schema MySQL, índices e integridade</small></li>
+    <li><strong>API Backend (PHP MVC nativo)</strong> <small>— endpoints, contratos e validação</small></li>
+    <li><strong>Frontend (React SPA)</strong> <small>— roteamento, telas e componentes</small></li>
+    <li><strong>Autenticação e Segurança</strong> <small>— sessão, cookies e proteções</small></li>
+    <li><strong>Decisões Técnicas e Trade-offs</strong> <small>— justificativas de arquitetura</small></li>
+    <li><strong>Diferenciais e Bônus</strong> <small>— Kanban, insights financeiros, UX</small></li>
+    <li><strong>Como Executar Localmente</strong> <small>— pré-requisitos e passo a passo</small></li>
+    <li><strong>Estrutura de Pastas</strong> <small>— mapa do repositório</small></li>
+    <li><strong>Cenários de Teste e Critérios</strong> <small>— checklist de verificação</small></li>
+  </ol>
+</section>
+
+<!-- ===================== 1. VISÃO GERAL ===================== -->
+<section class="secao">
+  <h2>1. Visão Geral do Projeto</h2>
+
+  <p>
+    O <strong>Tutor Fiscal — Módulo de Compras</strong> é uma aplicação web
+    full-stack desenvolvida como solução para o desafio técnico da Tutor Fiscal.
+    O sistema permite que um colaborador autenticado cadastre, acompanhe e
+    decida sobre <strong>solicitações de compra</strong> dentro de uma
+    organização, com visibilidade total sobre o pipeline e o impacto financeiro
+    de cada decisão.
+  </p>
+
+  <h3>1.1 Objetivos do sistema</h3>
+  <ul>
+    <li><strong>Cadastrar</strong> uma solicitação de compra contendo título, setor, prioridade e múltiplos itens (descrição, quantidade e preço estimado).</li>
+    <li><strong>Listar</strong> as solicitações com filtros por status, busca por título e paginação remota.</li>
+    <li><strong>Acompanhar</strong> os indicadores operacionais e financeiros em um Dashboard com KPIs e quadro Kanban.</li>
+    <li><strong>Decidir</strong> sobre cada solicitação pendente: aprovar ou rejeitar (com justificativa obrigatória em caso de rejeição).</li>
+    <li><strong>Proteger</strong> todo o fluxo atrás de autenticação por sessão segura.</li>
+  </ul>
+
+  <h3>1.2 Princípios de engenharia</h3>
+  <div class="grid-cards">
+    <div class="card">
+      <div class="card-tit">Sem frameworks no backend</div>
+      <div class="card-desc">
+        PHP 8 puro, com autoloader PSR-4 nativo, roteador minimalista e
+        camadas explícitas (Core / Models / Controllers).
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-tit">Sem estado global pesado</div>
+      <div class="card-desc">
+        O único estado global é o usuário autenticado, resolvido com Context
+        API. Telas mantêm estado local — Redux/Zustand seriam over-engineering.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-tit">Segurança em camadas</div>
+      <div class="card-desc">
+        Prepared statements, cookies httpOnly, regeneração de session ID,
+        revalidação de toda entrada Zod no servidor e transações ACID.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-tit">Tipagem estrita</div>
+      <div class="card-desc">
+        TypeScript com <code>strict</code> + <code>noUnusedLocals</code>,
+        contratos da API em <code>types/</code>, <strong>zero</strong> uso de
+        <code>any</code> no projeto.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. ARQUITETURA ===================== -->
+<section class="secao">
+  <h2>2. Arquitetura da Solução</h2>
+
+  <p>
+    A aplicação segue o padrão <strong>SPA + API REST-like</strong>: o frontend
+    React conversa exclusivamente com o backend PHP via <code>fetch</code> nativo.
+    Toda comunicação é POST com <code>FormData</code>, e o servidor responde
+    com um envelope JSON padronizado.
+  </p>
+
+  <div class="diagrama">┌──────────────────────────┐         ┌────────────────────────┐         ┌──────────────┐
+│       Navegador          │         │    Backend PHP 8.x     │         │   MySQL 8    │
+│  ─────────────────────   │  fetch  │  ──────────────────    │  PDO    │              │
+│  React 18 + TypeScript   │ ──────► │  Front Controller      │ ──────► │  tutor_fiscal│
+│  Vite · Tailwind         │  POST   │  (public/index.php)    │ prepared│  3 tabelas   │
+│  shadcn/ui · RHF + Zod   │  cookie │       │                │         │  + FKs       │
+│                          │         │       ▼                │         │  + índices   │
+│  • Login                 │ ◄────── │  Router → Controller   │ ◄────── │              │
+│  • Dashboard (KPIs +     │  JSON   │       │                │   rows  │              │
+│    Kanban + Funil)       │         │       ▼                │         │              │
+│  • Solicitações (tabela) │         │  Validator → Model     │         │              │
+│  • Diálogos (criar /     │         │       │                │         │              │
+│    detalhe / decidir)    │         │       ▼                │         │              │
+│                          │         │  Response (envelope)   │         │              │
+└──────────────────────────┘         └────────────────────────┘         └──────────────┘
+                                              │
+                                              ▼
+                                     Sessão PHP nativa
+                                     (cookie httpOnly)</div>
+
+  <h3>2.1 Camadas do Backend</h3>
+  <table>
+    <thead>
+      <tr><th>Camada</th><th>Pasta</th><th>Responsabilidade</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Front Controller</strong></td><td><code>public/index.php</code></td><td>Bootstrap, autoload PSR-4, CORS, sessão, registro de rotas.</td></tr>
+      <tr><td><strong>Core</strong></td><td><code>src/Core/</code></td><td>Infra: <code>Env</code>, <code>Database</code>, <code>Request</code>, <code>Response</code>, <code>Session</code>, <code>Router</code>, <code>Validator</code>.</td></tr>
+      <tr><td><strong>Controllers</strong></td><td><code>src/Controllers/</code></td><td>Regras de aplicação: <code>AuthController</code>, <code>SolicitacaoController</code>.</td></tr>
+      <tr><td><strong>Models</strong></td><td><code>src/Models/</code></td><td>Persistência via PDO: <code>Usuario</code>, <code>Solicitacao</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 Camadas do Frontend</h3>
+  <table>
+    <thead>
+      <tr><th>Camada</th><th>Pasta</th><th>Responsabilidade</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Pages</strong></td><td><code>src/pages/</code></td><td><code>Login</code>, <code>Dashboard</code>, <code>Solicitacoes</code>.</td></tr>
+      <tr><td><strong>Components</strong></td><td><code>src/components/</code></td><td><code>ui/</code> (shadcn), <code>dashboard/</code> (Kanban, KPIs), <code>solicitacao/</code> (diálogos), <code>routing/</code> (guards).</td></tr>
+      <tr><td><strong>Context</strong></td><td><code>src/context/</code></td><td><code>AuthContext</code> — único estado global.</td></tr>
+      <tr><td><strong>Lib</strong></td><td><code>src/lib/</code></td><td><code>api.ts</code> (cliente fetch), <code>solicitacoes.ts</code> (façade de domínio), <code>utils.ts</code>.</td></tr>
+      <tr><td><strong>Schemas / Types</strong></td><td><code>schemas/</code>, <code>types/</code></td><td>Validação Zod e contratos TypeScript da API.</td></tr>
+      <tr><td><strong>Hooks</strong></td><td><code>src/hooks/</code></td><td><code>useDebounce</code> (debounce de busca).</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================== 3. STACK ===================== -->
+<section class="secao">
+  <h2>3. Stack Tecnológica</h2>
+
+  <table>
+    <thead>
+      <tr><th style="width:25%">Camada</th><th>Tecnologia</th><th>Versão</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="pill">Frontend</span></td><td>React + TypeScript + Vite</td><td>18.3.1 / 5.6.3 / 6.0.7</td></tr>
+      <tr><td><span class="pill">Estilização</span></td><td>Tailwind CSS + shadcn/ui (Radix UI)</td><td>3.4.17 / Radix 1.x</td></tr>
+      <tr><td><span class="pill">Roteamento</span></td><td>React Router DOM</td><td>7.1.1</td></tr>
+      <tr><td><span class="pill">Formulários</span></td><td>React Hook Form + Zod + @hookform/resolvers</td><td>7.54 / 3.24</td></tr>
+      <tr><td><span class="pill">UX auxiliar</span></td><td>sonner (toasts) · lucide-react (ícones)</td><td>1.7 / 0.469</td></tr>
+      <tr><td><span class="pill">Backend</span></td><td>PHP 8.x — MVC nativo (sem Laravel/Symfony)</td><td>8.1+</td></tr>
+      <tr><td><span class="pill">Banco</span></td><td>MySQL 8.0+ — PDO com prepared statements</td><td>8.0+</td></tr>
+      <tr><td><span class="pill">Comunicação</span></td><td><code>fetch</code> nativo · POST + FormData · JSON</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.1 Justificativa das bibliotecas adicionadas</h3>
+  <p>
+    Todas as dependências do frontend pertencem ao ecossistema <strong>exigido pelo
+    desafio</strong> (shadcn/ui, RHF + Zod, sonner, lucide). Nenhuma delas substitui
+    a stack — pelo contrário, são auxiliares oficiais dos componentes pedidos:
+  </p>
+  <ul>
+    <li><code>@radix-ui/*</code> — primitivos <em>headless</em> sobre os quais o shadcn/ui é construído (Dialog, AlertDialog, Select, Label).</li>
+    <li><code>class-variance-authority</code>, <code>clsx</code>, <code>tailwind-merge</code>, <code>tailwindcss-animate</code> — utilitários padrão dos componentes shadcn/ui.</li>
+    <li><code>@hookform/resolvers</code> — ponte oficial entre React Hook Form e Zod.</li>
+    <li><code>sonner</code>, <code>lucide-react</code> — toasts e ícones explicitamente pedidos no enunciado.</li>
+  </ul>
+
+  <div class="destaque">
+    <div class="destaque-tit">Backend sem Composer</div>
+    O backend roda sem <code>composer install</code>. Foi implementado um
+    <strong>autoloader PSR-4 nativo</strong>, um carregador próprio de <code>.env</code>
+    e um roteador minimalista — mantendo o espírito de "MVC nativo, sem frameworks".
+  </div>
+</section>
+
+<!-- ===================== 4. MODELO DE DADOS ===================== -->
+<section class="secao">
+  <h2>4. Modelo de Dados</h2>
+
+  <p>
+    O banco <code>tutor_fiscal</code> usa <strong>MySQL 8 + InnoDB</strong>
+    (chaves estrangeiras + transações ACID) e charset <code>utf8mb4</code>
+    (suporte completo a acentuação PT-BR e Unicode).
+  </p>
+
+  <div class="diagrama">┌─────────────────────────┐
+│      usuario            │
+│─────────────────────────│
+│ PK id  INT AI           │
+│    nome       VARCHAR   │
+│    email      UNIQUE    │
+│    senha_hash VARCHAR   │
+│    criado_em  DATETIME  │
+└────────────┬────────────┘
+             │ 1
+             │
+             │ N
+┌────────────▼────────────┐         ┌─────────────────────────┐
+│    solicitacao          │ 1     N │   solicitacao_item      │
+│─────────────────────────│─────────│─────────────────────────│
+│ PK id INT AI            │         │ PK id  INT AI           │
+│    titulo               │         │ FK solicitacao_id       │
+│    setor                │         │    descricao            │
+│    prioridade ENUM      │         │    quantidade  DECIMAL  │
+│    status     ENUM      │         │    preco_est.  DECIMAL  │
+│    justificativa_decisao│         │  CHECK quantidade > 0   │
+│ FK criado_por           │         │  CHECK preco >= 0       │
+│    criado_em            │         └─────────────────────────┘
+└─────────────────────────┘</div>
+
+  <h3>4.1 Tabela <code>usuario</code></h3>
+  <ul>
+    <li><code>email</code> com <strong>UNIQUE</strong> impede duplicidade.</li>
+    <li><code>senha_hash</code> armazena hash bcrypt (custo 12) — <strong>nunca</strong> a senha em texto puro.</li>
+    <li>Usuário seed: <code>arthur@tutorfiscal.com.br</code> / <code>senha123</code>.</li>
+  </ul>
+
+  <h3>4.2 Tabela <code>solicitacao</code></h3>
+  <ul>
+    <li><code>prioridade</code> ENUM <code>('baixa','media','alta')</code> e <code>status</code> ENUM <code>('pendente','aprovada','rejeitada')</code> — garantem domínio fechado no próprio SGBD.</li>
+    <li>Índices em <code>status</code>, <code>criado_em</code> e <code>titulo</code> para consultas de listagem e busca.</li>
+    <li>FK <code>criado_por</code> com <code>ON DELETE RESTRICT</code> — impede excluir usuário com solicitações vinculadas.</li>
+    <li><code>justificativa_decisao</code> só é obrigatória quando o status passa a <code>rejeitada</code> — regra reforçada na camada de aplicação.</li>
+  </ul>
+
+  <h3>4.3 Tabela <code>solicitacao_item</code></h3>
+  <ul>
+    <li>Itens vinculados 1-N à solicitação, com <code>ON DELETE CASCADE</code> — apagar uma solicitação remove seus itens automaticamente.</li>
+    <li>Constraints <code>CHECK</code> reforçam <code>quantidade &gt; 0</code> e <code>preco_estimado &gt;= 0</code> diretamente no banco.</li>
+    <li>Índice <code>idx_item_solicitacao</code> em <code>solicitacao_id</code> acelera o <code>JOIN</code> do resumo financeiro.</li>
+  </ul>
+
+  <div class="nota">
+    <strong>Integridade tripla:</strong> regras de negócio são validadas em (1) Zod no cliente, (2) Validator no servidor e (3) constraints SQL no banco. Cada camada é independente — se uma falhar, as outras ainda protegem o dado.
+  </div>
+</section>
+
+<!-- ===================== 5. API BACKEND ===================== -->
+<section class="secao">
+  <h2>5. API Backend (PHP MVC nativo)</h2>
+
+  <h3>5.1 Envelope padronizado</h3>
+  <p>Toda resposta segue um envelope JSON consistente:</p>
+<pre><code>// Sucesso
+{ "ok": true,  "dados": { ... } }
+
+// Erro
+{ "ok": false, "erro": "Mensagem amigável.",
+  "campos": { "titulo": "Título obrigatório." } }   // opcional</code></pre>
+
+  <h3>5.2 Endpoints</h3>
+
+  <h4>Autenticação</h4>
+  <div class="endpoint"><span class="method">POST</span> <span>/auth/login</span>  <span class="auth-no">— público</span></div>
+  <div class="endpoint"><span class="method">POST</span> <span>/auth/logout</span> <span class="auth-no">— público</span></div>
+  <div class="endpoint"><span class="method">POST</span> <span>/auth/me</span>     <span class="auth-no">— público (retorna 401 se sem sessão)</span></div>
+
+  <h4>Solicitações (todas protegidas por sessão)</h4>
+  <div class="endpoint"><span class="method">POST</span> <span>/solicitacao/resumo</span>  <span class="auth-yes">[auth]</span></div>
+  <div class="endpoint"><span class="method">POST</span> <span>/solicitacao/listar</span>  <span class="auth-yes">[auth]</span></div>
+  <div class="endpoint"><span class="method">POST</span> <span>/solicitacao/obter</span>   <span class="auth-yes">[auth]</span></div>
+  <div class="endpoint"><span class="method">POST</span> <span>/solicitacao/criar</span>   <span class="auth-yes">[auth]</span></div>
+  <div class="endpoint"><span class="method">POST</span> <span>/solicitacao/decidir</span> <span class="auth-yes">[auth]</span></div>
+
+  <h3>5.3 Contrato dos endpoints principais</h3>
+
+  <table>
+    <thead><tr><th>Endpoint</th><th>Entrada</th><th>Resposta (dados)</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>/auth/login</code></td>
+        <td><code>email</code>, <code>senha</code></td>
+        <td><code>{ id, nome, email }</code></td>
+      </tr>
+      <tr>
+        <td><code>/solicitacao/resumo</code></td>
+        <td>—</td>
+        <td><code>{ total, pendente, aprovada, rejeitada, financeiro: { valor_aprovado, valor_pendente, valor_rejeitada, valor_total, volume_itens } }</code></td>
+      </tr>
+      <tr>
+        <td><code>/solicitacao/listar</code></td>
+        <td><code>pagina</code>, <code>busca</code>, <code>status</code>, ou <code>recentes=1</code></td>
+        <td><code>{ itens[], total, pagina, porPagina, totalPaginas }</code></td>
+      </tr>
+      <tr>
+        <td><code>/solicitacao/obter</code></td>
+        <td><code>id</code></td>
+        <td>Solicitação completa com <code>itens[]</code>.</td>
+      </tr>
+      <tr>
+        <td><code>/solicitacao/criar</code></td>
+        <td><code>titulo</code>, <code>setor</code>, <code>prioridade</code>, <code>itens</code> (JSON)</td>
+        <td>Solicitação recém-criada (status 201).</td>
+      </tr>
+      <tr>
+        <td><code>/solicitacao/decidir</code></td>
+        <td><code>id</code>, <code>acao</code> (<code>aprovar</code>|<code>rejeitar</code>), <code>justificativa</code> (na rejeição)</td>
+        <td>Solicitação atualizada. Status 409 se já decidida.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>5.4 Criação atômica (transação ACID)</h3>
+  <p>
+    A criação de uma solicitação envolve <code>INSERT</code> na tabela
+    <code>solicitacao</code> mais N <code>INSERT</code>s em
+    <code>solicitacao_item</code>. Tudo dentro de
+    <code>beginTransaction()</code> / <code>commit()</code> — qualquer falha
+    aborta a operação inteira via <code>rollBack()</code>, garantindo
+    <strong>persistência tudo-ou-nada</strong>.
+  </p>
+
+  <h3>5.5 Decisão sem condição de corrida</h3>
+  <p>
+    O <code>UPDATE</code> da decisão usa <strong>UPDATE condicional</strong>
+    (<code>WHERE id = :id AND status = 'pendente'</code>). Se dois aprovadores
+    tentarem decidir simultaneamente, apenas um vê <code>rowCount() === 1</code>;
+    o outro recebe um <strong>409 Conflict</strong> com mensagem clara
+    ("Esta solicitação já foi decidida anteriormente").
+  </p>
+</section>
+
+<!-- ===================== 6. FRONTEND ===================== -->
+<section class="secao">
+  <h2>6. Frontend (React SPA)</h2>
+
+  <h3>6.1 Roteamento</h3>
+  <p>
+    React Router DOM v7. As rotas são divididas em <strong>públicas</strong>
+    (apenas <code>/login</code>) e <strong>protegidas</strong> (envoltas em
+    <code>&lt;ProtectedRoute&gt;</code>):
+  </p>
+  <ul>
+    <li><code>/login</code> — acessível somente para não autenticados (<code>PublicOnlyRoute</code> redireciona logados).</li>
+    <li><code>/dashboard</code> — KPIs, Kanban, Funil e Atividade recente.</li>
+    <li><code>/solicitacoes</code> — listagem com filtros, busca e paginação.</li>
+    <li><code>*</code> — qualquer rota desconhecida cai em <code>/dashboard</code>.</li>
+  </ul>
+
+  <h3>6.2 Tela de Login</h3>
+  <ul>
+    <li>Layout em <strong>duas colunas</strong>: painel de marca à esquerda e formulário à direita.</li>
+    <li>Validação client-side com Zod (<code>email</code> obrigatório e válido, <code>senha</code> obrigatória).</li>
+    <li><code>show/hide</code> de senha, estado <code>enviando</code> com spinner e toasts (sonner) para feedback.</li>
+    <li>Em caso de credenciais inválidas, exibe a mensagem <strong>genérica</strong> retornada pelo servidor ("E-mail ou senha inválidos") — sem revelar se o e-mail existe.</li>
+  </ul>
+
+  <h3>6.3 Dashboard</h3>
+  <p>O coração analítico do sistema. Estrutura em 3 blocos:</p>
+  <ol>
+    <li><strong>KPI Cards</strong> — 4 cartões: Total, Pendentes, Aprovadas, Rejeitadas (grid 1→2→4 colunas responsivo).</li>
+    <li><strong>Pipeline Kanban</strong> — 3 colunas (Pendente / Aprovadas / Rejeitadas) com cartões clicáveis. Coluna "Pendente" tem botões inline <strong>Aprovar</strong> e <strong>Rejeitar</strong>, que abrem o diálogo de confirmação.</li>
+    <li><strong>Sidebar</strong> — Funil de conversão + Atividade recente (5 últimas solicitações).</li>
+  </ol>
+
+  <div class="destaque">
+    <div class="destaque-tit">Carregamento paralelo</div>
+    Ao montar o Dashboard, todas as chamadas (<code>resumo</code>, <code>recentes</code>
+    e 3 listagens para popular o Kanban) são disparadas em <strong>paralelo</strong>
+    via <code>Promise.all</code>, reduzindo o tempo até o primeiro pixel útil.
+  </div>
+
+  <h3>6.4 Página de Solicitações</h3>
+  <ul>
+    <li>Tabela paginada com colunas <em>Título · Setor · Prioridade · Status · Data</em>.</li>
+    <li><strong>Busca com debounce de 400 ms</strong> — evita requisições repetidas a cada tecla.</li>
+    <li>Filtro de status (Select) sincronizado com a URL via <code>?status=...</code> (deep-link a partir do Kanban).</li>
+    <li>Paginação remota (10 itens por página), com botões Anterior/Próxima.</li>
+    <li>Estados de <em>skeleton</em>, vazio e erro tratados explicitamente.</li>
+  </ul>
+
+  <h3>6.5 Diálogos</h3>
+  <table>
+    <thead><tr><th>Diálogo</th><th>Função</th><th>Destaques</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>CriarSolicitacaoDialog</code></td>
+        <td>Formulário de criação</td>
+        <td>Malha dinâmica de itens via <code>useFieldArray</code>; prévia do total estimado em tempo real; erros por campo mapeados do servidor.</td>
+      </tr>
+      <tr>
+        <td><code>DetalheSolicitacaoDialog</code></td>
+        <td>Visualização completa</td>
+        <td>Metadados (setor/prioridade/data/total), tabela de itens com subtotais e botões de decisão (somente se status = pendente).</td>
+      </tr>
+      <tr>
+        <td><code>ConfirmarDecisao</code></td>
+        <td>Confirmação de aprovar/rejeitar</td>
+        <td>Em rejeição, exige textarea de justificativa antes de habilitar o botão de confirmação.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>6.6 Cliente HTTP centralizado</h3>
+  <p>
+    Todo acesso à API passa por <code>lib/api.ts</code> — uma única função
+    <code>post&lt;T&gt;()</code> que encapsula POST + <code>FormData</code> +
+    <code>credentials: "include"</code> + parsing do envelope. Erros viram
+    instâncias de <code>ApiError</code> (com <code>status</code> e
+    <code>campos</code>), prontas para feedback no formulário.
+  </p>
+</section>
+
+<!-- ===================== 7. SEGURANÇA ===================== -->
+<section class="secao">
+  <h2>7. Autenticação e Segurança</h2>
+
+  <h3>7.1 Sessão segura</h3>
+  <ul>
+    <li><strong>Sessão nativa do PHP</strong> com cookie <code>httpOnly</code> — bloqueia leitura por JavaScript (mitiga XSS).</li>
+    <li><code>SameSite=Lax</code> em desenvolvimento, <code>Strict</code> + <code>Secure</code> em produção.</li>
+    <li><code>session_regenerate_id(true)</code> no login — previne <strong>session fixation</strong>.</li>
+    <li>O cookie carrega <strong>apenas o session ID</strong> — nunca credenciais ou dados sensíveis.</li>
+    <li><code>/me</code> reidrata a sessão no boot do frontend — a fonte da verdade é o servidor.</li>
+  </ul>
+
+  <h3>7.2 Senhas</h3>
+  <ul>
+    <li>Armazenamento com <code>password_hash(..., PASSWORD_BCRYPT)</code> (custo 12).</li>
+    <li>Verificação com <code>password_verify()</code>.</li>
+    <li>Falha de login retorna <strong>mensagem genérica</strong> ("E-mail ou senha inválidos") — não revela quais e-mails existem.</li>
+  </ul>
+
+  <h3>7.3 Proteção contra SQL Injection</h3>
+  <ul>
+    <li><strong>100% das queries</strong> usam PDO com prepared statements.</li>
+    <li><code>PDO::ATTR_EMULATE_PREPARES = false</code> — usa prepared statements <em>reais</em> do servidor MySQL, não a emulação do PDO.</li>
+    <li>Parâmetros são bindados explicitamente (<code>:limite</code>, <code>:offset</code> com <code>PDO::PARAM_INT</code>).</li>
+  </ul>
+
+  <h3>7.4 Dupla camada de validação</h3>
+  <p>
+    Toda regra validada com <strong>Zod no cliente</strong> é
+    <strong>revalidada no servidor</strong> com a classe <code>Validator</code>
+    antes de qualquer escrita: tipos, obrigatoriedade, tamanhos, enums e
+    regras de itens. O front é UX; a barreira de segurança é o backend.
+  </p>
+
+  <h3>7.5 Proteção de rotas no frontend</h3>
+  <ul>
+    <li><code>&lt;ProtectedRoute&gt;</code> consulta <code>/auth/me</code> ao montar e redireciona para <code>/login</code> se não autenticado.</li>
+    <li><code>&lt;PublicOnlyRoute&gt;</code> blinda <code>/login</code> de usuários já logados (redireciona ao Dashboard).</li>
+    <li>Toda rota funcional do backend <strong>revalida a sessão no servidor</strong> via <code>Router</code>: o guard do front é conveniência de UX, não a barreira de segurança.</li>
+  </ul>
+
+  <h3>7.6 Outras proteções</h3>
+  <ul>
+    <li><strong>CORS</strong> explícito apenas para a origem do Vite (<code>localhost:5173</code>), com <code>credentials</code> habilitado.</li>
+    <li><strong>Exceções globais</strong> capturadas no front controller — nunca vazam stack trace ao cliente.</li>
+    <li>Erros de conexão do banco são <strong>logados</strong>, mas a resposta ao cliente é genérica.</li>
+    <li>Constraints <code>CHECK</code> e <code>FOREIGN KEY</code> no banco como última linha de defesa contra dados inválidos.</li>
+  </ul>
+
+  <div class="aviso">
+    <strong>Evolução para produção em larga escala:</strong> sessões em Redis (escala horizontal stateless), HTTPS obrigatório, rate limiting no login (proteção contra brute-force), headers HSTS/CSP e auditoria de logins.
+  </div>
+</section>
+
+<!-- ===================== 8. DECISÕES TÉCNICAS ===================== -->
+<section class="secao">
+  <h2>8. Decisões Técnicas e Trade-offs</h2>
+
+  <h3>8.1 Por que sem Composer no backend?</h3>
+  <p>
+    O desafio pede "MVC nativo sem frameworks". Levei essa diretriz ao limite e
+    eliminei também o Composer, implementando um <strong>autoloader PSR-4</strong>
+    de 10 linhas em <code>public/index.php</code>, um <strong>carregador de
+    .env</strong> próprio (<code>Core/Env.php</code>) e um <strong>roteador
+    minimalista</strong> (<code>Core/Router.php</code>). O resultado: o projeto
+    roda com <em>zero</em> dependências PHP externas, em qualquer host com PHP 8.1+.
+  </p>
+
+  <h3>8.2 Por que sem Redux/Zustand no frontend?</h3>
+  <p>
+    O único estado verdadeiramente global do app é o <strong>usuário logado</strong>.
+    Estado de tela (filtros, paginação, dados da listagem) é local a cada página.
+    Introduzir uma store global seria over-engineering. <strong>Context API +
+    useState</strong> resolve elegantemente — e o resultado é menos código,
+    menos abstrações e melhor performance.
+  </p>
+
+  <h3>8.3 Por que <code>FormData</code> em vez de JSON no body?</h3>
+  <p>
+    O backend nativo lê <code>$_POST</code> diretamente. <code>FormData</code>
+    é o caminho mais simples e amplamente suportado, sem precisar de
+    <code>php://input</code> manual nem cabeçalhos extras. O array de itens é
+    serializado como string JSON dentro do FormData e decodificado no servidor.
+  </p>
+
+  <h3>8.4 Resumo do Dashboard em uma única query</h3>
+  <p>
+    Em vez de fazer 4 consultas (uma por status) + N consultas para os valores
+    financeiros, o <code>resumo()</code> resolve <strong>tudo em uma única
+    consulta SQL agregada</strong> com <code>SUM(CASE WHEN ...)</code> sobre
+    <code>LEFT JOIN</code> em <code>solicitacao_item</code>, e
+    <code>COUNT(DISTINCT s.id)</code> para que a multiplicação de linhas do JOIN
+    (1 solicitação → N itens) não infle as contagens.
+  </p>
+<pre><code>SELECT
+  COUNT(DISTINCT s.id)                                          AS total,
+  COUNT(DISTINCT CASE WHEN s.status='pendente'  THEN s.id END)  AS pendente,
+  COUNT(DISTINCT CASE WHEN s.status='aprovada'  THEN s.id END)  AS aprovada,
+  COUNT(DISTINCT CASE WHEN s.status='rejeitada' THEN s.id END)  AS rejeitada,
+  COALESCE(SUM(CASE WHEN s.status='aprovada'
+              THEN i.quantidade * i.preco_estimado END), 0)     AS valor_aprovado,
+  COALESCE(SUM(CASE WHEN s.status='pendente'
+              THEN i.quantidade * i.preco_estimado END), 0)     AS valor_pendente,
+  ...
+FROM solicitacao s
+LEFT JOIN solicitacao_item i ON i.solicitacao_id = s.id;</code></pre>
+
+  <h3>8.5 Trade-offs assumidos</h3>
+  <table>
+    <thead><tr><th>Decisão</th><th>Ganho</th><th>Custo</th></tr></thead>
+    <tbody>
+      <tr><td>MVC nativo (sem Laravel)</td><td>Zero dependências, deploy trivial, alinhado ao enunciado.</td><td>Reimplementar funcionalidades que frameworks dariam de graça (router, env, autoload).</td></tr>
+      <tr><td>Sessão nativa PHP (cookie)</td><td>Simples, seguro, sem JWT na URL.</td><td>Escala horizontal exige store de sessão compartilhada (Redis) — não implementado.</td></tr>
+      <tr><td>Tudo em POST + FormData</td><td>Endpoint único por rota, fácil de inspecionar.</td><td>Menos RESTful do que GET/PUT/DELETE — aceitável para o escopo.</td></tr>
+      <tr><td>Context API para auth</td><td>Sem dependência extra.</td><td>Se o app crescer (10+ estados globais), eventualmente migra para Zustand.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================== 9. BÔNUS / DIFERENCIAIS ===================== -->
+<section class="secao">
+  <h2>9. Diferenciais e Bônus</h2>
+
+  <h3>9.1 Insights Financeiros (fora do escopo do desafio)</h3>
+  <p>
+    O Tutor Fiscal é um SaaS de gestão fiscal de <strong>alta performance</strong>.
+    Um painel que apenas conta solicitações entrega pouco ao gestor — o que move
+    a decisão é o <strong>volume financeiro em jogo</strong>. Por isso, a rota
+    <code>/solicitacao/resumo</code> foi estendida para devolver, na mesma
+    requisição, <strong>valor total aprovado</strong>, <strong>valor total
+    pendente</strong>, <strong>valor total rejeitado</strong>, <strong>valor
+    total estimado</strong> e <strong>volume de itens solicitados</strong>,
+    todos em um sub-objeto <code>financeiro</code> dentro do envelope.
+  </p>
+  <p>
+    No Dashboard, esses valores são consumidos como <strong>subtotal financeiro
+    no cabeçalho de cada coluna do Kanban</strong> (formato compacto: "R$ 16k",
+    "R$ 1,2M"), transformando o quadro operacional em uma ferramenta de
+    <strong>tomada de decisão financeira</strong>: além de saber quantas
+    solicitações estão em cada estágio, o gestor vê de imediato a
+    <strong>exposição em reais</strong> de cada coluna (Pendente / Aprovadas /
+    Rejeitadas).
+  </p>
+  <p>
+    A escolha técnica foi resolver tudo em <strong>uma única consulta SQL
+    agregada</strong> (ver §8.4), evitando <em>round-trips</em> extras ao banco
+    e <em>over-fetching</em> no front. A adição é <strong>retrocompatível</strong>
+    — os 4 KPI cards obrigatórios continuam intactos e as novas métricas vivem
+    em um sub-objeto separado <code>financeiro</code>, sem alterar o contrato
+    original da resposta.
+  </p>
+
+  <h3>9.2 Quadro Kanban operacional</h3>
+  <ul>
+    <li>Visão de pipeline com 3 colunas (Pendente / Aprovadas / Rejeitadas), com ícones identificadores.</li>
+    <li>Cartões mostram: <strong>setor</strong>, <strong>prioridade</strong>, <strong>resumo dos itens</strong> ("3 itens · Cadeira ergonômica..."), <strong>tempo relativo</strong> e <strong>justificativa</strong> (em rejeitadas).</li>
+    <li>Ações rápidas <strong>Aprovar/Rejeitar</strong> direto no cartão, sem precisar abrir o detalhe (mas mantendo a confirmação para casos de rejeição com justificativa).</li>
+    <li>Cabeçalho da coluna exibe contagem + soma financeira em formato compacto ("R$ 16k").</li>
+  </ul>
+
+  <h3>9.3 UX e acessibilidade</h3>
+  <ul>
+    <li><strong>Skeletons</strong> em todos os carregamentos — feedback visual instantâneo, zero "telas piscando".</li>
+    <li><strong>Estados de erro</strong> com botão "Tentar novamente" em vez de apenas log no console.</li>
+    <li><strong>Toasts</strong> (sonner) para sucesso e erro de cada operação.</li>
+    <li><strong>Confirmação de decisão</strong> obrigatória — protege contra cliques acidentais.</li>
+    <li><strong>Foco visível</strong> e atributos <code>aria-*</code> nos componentes Radix UI (acessibilidade nativa).</li>
+    <li><strong>Responsividade</strong> em grids: 1 col mobile → 2 cols tablet → 4 cols desktop.</li>
+  </ul>
+
+  <h3>9.4 Qualidade de código</h3>
+  <ul>
+    <li>TypeScript estrito (<code>strict: true</code>, <code>noUnusedLocals</code>) — <strong>nenhum uso de <code>any</code></strong>.</li>
+    <li>PHP com <code>declare(strict_types=1)</code> em todos os arquivos.</li>
+    <li>Comentários em português, focados no <em>porquê</em>, não no <em>o quê</em>.</li>
+    <li>Nomes de variáveis e funções em PT-BR coerentes com o domínio (solicitação, decidir, aprovar).</li>
+  </ul>
+</section>
+
+<!-- ===================== 10. COMO EXECUTAR ===================== -->
+<section class="secao">
+  <h2>10. Como Executar Localmente</h2>
+
+  <h3>10.1 Pré-requisitos</h3>
+  <ul>
+    <li><strong>PHP 8.1+</strong> com a extensão <code>pdo_mysql</code> habilitada.</li>
+    <li><strong>MySQL 8.0+</strong> (ou Docker — ver abaixo).</li>
+    <li><strong>Node.js 18+</strong> e <strong>npm</strong>.</li>
+  </ul>
+
+  <h3>10.2 Passo 1 — Banco de dados</h3>
+  <p>O script completo (schema + seed) está em <code>migrations/001_schema.sql</code>:</p>
+<pre><code># Opção A — MySQL local
+mysql -u root -p &lt; migrations/001_schema.sql
+
+# Opção B — Docker (sem instalar MySQL)
+docker run -d --name tf-mysql -e MYSQL_ROOT_PASSWORD=root123 \
+  -p 3307:3306 mysql:8.0
+docker exec -i tf-mysql mysql -uroot -proot123 \
+  &lt; migrations/001_schema.sql</code></pre>
+
+  <div class="nota">
+    <strong>Credenciais do usuário seed:</strong><br>
+    <strong>E-mail:</strong> <code>arthur@tutorfiscal.com.br</code><br>
+    <strong>Senha:</strong> <code>senha123</code>
+  </div>
+
+  <h3>10.3 Passo 2 — Backend (API PHP)</h3>
+<pre><code>cd backend
+cp .env.example .env       # ajuste DB_HOST/DB_PORT/DB_USER/DB_PASS
+php -S localhost:8000 -t public</code></pre>
+  <p>API disponível em <code>http://localhost:8000</code>.</p>
+
+  <h3>10.4 Passo 3 — Frontend (React)</h3>
+<pre><code>cd frontend
+cp .env.example .env       # VITE_API_URL=/api (usa o proxy do Vite)
+npm install
+npm run dev</code></pre>
+  <p>Acesse <code>http://localhost:5173</code>. O Vite faz proxy de <code>/api/*</code> para o backend em <code>localhost:8000</code>, mantendo o cookie de sessão como <em>same-origin</em>.</p>
+  <p><strong>Build de produção:</strong> <code>npm run build</code> (executa <code>tsc</code> + bundle Vite).</p>
+</section>
+
+<!-- ===================== 11. ESTRUTURA ===================== -->
+<section class="secao">
+  <h2>11. Estrutura do Projeto</h2>
+
+<pre><code>tutor-fiscal/
+├── migrations/
+│   ├── 001_schema.sql              # schema MySQL + seed
+│   └── 002_fix_encoding.sql        # ajuste de encoding utf8mb4
+│
+├── backend/
+│   ├── .env.example                # variáveis de ambiente (template)
+│   ├── public/
+│   │   └── index.php               # front controller: autoload, CORS, rotas
+│   └── src/
+│       ├── Core/
+│       │   ├── Env.php             # carregador de .env
+│       │   ├── Database.php        # PDO singleton (prepared statements)
+│       │   ├── Request.php         # leitura tipada de $_POST
+│       │   ├── Response.php        # envelope JSON padronizado
+│       │   ├── Session.php         # sessão nativa + flags de segurança
+│       │   ├── Router.php          # roteador minimalista + auth
+│       │   └── Validator.php       # validação server-side por campo
+│       ├── Models/
+│       │   ├── Usuario.php
+│       │   └── Solicitacao.php     # CRUD + resumo + decisão atômica
+│       └── Controllers/
+│           ├── AuthController.php
+│           └── SolicitacaoController.php
+│
+└── frontend/
+    ├── package.json                # deps e scripts
+    ├── vite.config.ts              # proxy /api → :8000
+    ├── tailwind.config.js          # paleta corporativa Tutor Fiscal
+    └── src/
+        ├── App.tsx                 # rotas + AuthProvider + Toaster
+        ├── main.tsx
+        ├── index.css               # variáveis Tailwind/shadcn
+        ├── context/
+        │   └── AuthContext.tsx     # estado global do usuário logado
+        ├── pages/
+        │   ├── Login.tsx
+        │   ├── Dashboard.tsx       # KPIs + Kanban + Funil + Atividade
+        │   └── Solicitacoes.tsx    # listagem com filtros e paginação
+        ├── components/
+        │   ├── ui/                 # primitivos shadcn
+        │   ├── dashboard/          # PipelineHeader, KpiCards, PipelineKanban,
+        │   │                       # PipelineFunil, PipelineAtividade
+        │   ├── solicitacao/        # CriarSolicitacaoDialog,
+        │   │                       # DetalheSolicitacaoDialog,
+        │   │                       # ConfirmarDecisao
+        │   ├── routing/
+        │   │   └── ProtectedRoute.tsx  # guards de rota
+        │   ├── AppLayout.tsx
+        │   ├── Header.tsx
+        │   ├── Logo.tsx
+        │   └── StatusBadge.tsx
+        ├── schemas/
+        │   └── solicitacao.ts      # validação Zod
+        ├── lib/
+        │   ├── api.ts              # cliente fetch + ApiError
+        │   ├── solicitacoes.ts     # façade de domínio
+        │   └── utils.ts            # cn(), formatarMoeda, formatarData
+        ├── hooks/
+        │   └── useDebounce.ts
+        └── types/
+            └── index.ts            # contratos da API (TypeScript)</code></pre>
+</section>
+
+<!-- ===================== 12. CHECKLIST AVALIADOR ===================== -->
+<section class="secao">
+  <h2>12. Cenários de Teste e Critérios</h2>
+
+  <p>Checklist sugerido para o avaliador validar a entrega:</p>
+
+  <h3>12.1 Autenticação</h3>
+  <ul>
+    <li>Login com credenciais corretas → redireciona para <code>/dashboard</code>.</li>
+    <li>Login com senha errada → mensagem "E-mail ou senha inválidos." (genérica).</li>
+    <li>Login com e-mail inexistente → mesma mensagem (não vaza existência).</li>
+    <li>Acessar <code>/dashboard</code> sem login → redireciona para <code>/login</code>.</li>
+    <li>Acessar <code>/login</code> já logado → redireciona para <code>/dashboard</code>.</li>
+    <li>Logout → encerra sessão e volta para <code>/login</code>.</li>
+    <li>Reload da página com sessão válida → mantém o usuário logado (rehidratação via <code>/me</code>).</li>
+  </ul>
+
+  <h3>12.2 Listagem e busca</h3>
+  <ul>
+    <li>Listagem paginada com 10 itens/página.</li>
+    <li>Filtro por status (pendente, aprovada, rejeitada, todos).</li>
+    <li>Busca por título com debounce de 400ms.</li>
+    <li>Paginação Anterior/Próxima desabilita nos limites.</li>
+    <li>Filtros voltam para página 1 ao mudar.</li>
+    <li>Estado vazio ("Nenhuma solicitação encontrada...") tratado.</li>
+    <li>Skeleton durante carregamento.</li>
+  </ul>
+
+  <h3>12.3 Criação</h3>
+  <ul>
+    <li>Validação Zod no cliente (campos obrigatórios, tamanhos, números positivos).</li>
+    <li>Mesmas regras revalidadas no servidor (testar via DevTools desativando o JS).</li>
+    <li>Malha dinâmica: adicionar/remover itens.</li>
+    <li>Prévia do total estimado atualiza em tempo real.</li>
+    <li>Persistência atômica: se algum item falhar, nenhum é salvo (transação).</li>
+    <li>Toast de sucesso e recarga da lista.</li>
+  </ul>
+
+  <h3>12.4 Decisão (aprovar/rejeitar)</h3>
+  <ul>
+    <li>Botões só aparecem em solicitações com status <code>pendente</code>.</li>
+    <li>Aprovação muda o status e o card migra de coluna no Kanban.</li>
+    <li>Rejeição <strong>exige</strong> justificativa — botão fica desabilitado até preencher.</li>
+    <li>Tentar decidir uma solicitação já decidida → 409 Conflict com mensagem clara.</li>
+    <li>Justificativa fica visível no detalhe e no card do Kanban (em rejeitadas).</li>
+  </ul>
+
+  <h3>12.5 Dashboard</h3>
+  <ul>
+    <li>4 KPI cards com contagens corretas.</li>
+    <li>Kanban com 3 colunas, exibindo contagem + <strong>subtotal financeiro</strong> em formato compacto ("R$ 16k") no cabeçalho de cada coluna — alimentado pelo sub-objeto <code>financeiro</code> do <code>/solicitacao/resumo</code>.</li>
+    <li>Sidebar com Funil e Atividade recente.</li>
+    <li>Carregamento paralelo (<code>Promise.all</code>) — todos os blocos aparecem juntos.</li>
+  </ul>
+
+  <h3>12.6 Segurança</h3>
+  <ul>
+    <li>Tentar SQL injection no campo de busca → query continua segura (prepared statement).</li>
+    <li>Cookie de sessão marcado como <code>httpOnly</code> nas DevTools.</li>
+    <li>Logout limpa o cookie e o estado.</li>
+    <li>Nenhuma resposta de erro vaza stack trace ou estrutura do banco.</li>
+  </ul>
+
+  <div class="rodape-fim">
+    <p>
+      <strong>Tutor Fiscal — Módulo de Compras</strong> ·
+      Desafio Técnico · Construído com PHP nativo + React 18 + MySQL 8
+    </p>
+    <p>
+      Documentação gerada para avaliação técnica · 2025
+    </p>
+  </div>
+</section>
+
+</body>
+</html>

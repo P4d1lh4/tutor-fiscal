@@ -92,12 +92,15 @@ export function ConfirmarDecisao({ acao, enviando, onConfirmar, children }: Prop
           </div>
         )}
 
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={enviando}>Cancelar</AlertDialogCancel>
+        <AlertDialogFooter className="gap-2 sm:gap-0">
+          <AlertDialogCancel disabled={enviando} className="w-full sm:w-auto">
+            Cancelar
+          </AlertDialogCancel>
           <Button
             variant={ehRejeicao ? "destructive" : "default"}
             onClick={confirmar}
             disabled={enviando || (ehRejeicao && justificativa.trim() === "")}
+            className="w-full sm:w-auto"
           >
             {enviando && <Loader2 className="h-4 w-4 animate-spin" />}
             {ehRejeicao ? "Confirmar rejeição" : "Confirmar aprovação"}

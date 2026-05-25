@@ -97,7 +97,7 @@ export function DetalheSolicitacaoDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Detalhes da solicitação</DialogTitle>
           <DialogDescription>
@@ -110,8 +110,8 @@ export function DetalheSolicitacaoDialog({
         ) : (
           <div className="space-y-5">
             <div className="space-y-3">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="text-lg font-semibold leading-snug">
+              <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+                <h3 className="text-base font-semibold leading-snug sm:text-lg">
                   {solicitacao.titulo}
                 </h3>
                 <StatusBadge status={solicitacao.status} />
@@ -147,25 +147,33 @@ export function DetalheSolicitacaoDialog({
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead className="pl-4">Descrição</TableHead>
+                    <TableHead className="pl-3 sm:pl-4">Descrição</TableHead>
                     <TableHead className="text-right">Qtd.</TableHead>
-                    <TableHead className="text-right">Preço unit.</TableHead>
-                    <TableHead className="pr-4 text-right">Subtotal</TableHead>
+                    <TableHead className="hidden text-right sm:table-cell">
+                      Preço unit.
+                    </TableHead>
+                    <TableHead className="pr-3 text-right sm:pr-4">
+                      Subtotal
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {solicitacao.itens.map((item) => (
                     <TableRow key={item.id} className="hover:bg-transparent">
-                      <TableCell className="pl-4 font-medium">
-                        {item.descricao}
+                      <TableCell className="pl-3 font-medium sm:pl-4">
+                        <div>{item.descricao}</div>
+                        {/* Preço unitário inline no mobile */}
+                        <div className="mt-0.5 text-xs tabular-nums text-muted-foreground sm:hidden">
+                          un. {formatarMoeda(item.preco_estimado)}
+                        </div>
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
                         {item.quantidade}
                       </TableCell>
-                      <TableCell className="text-right tabular-nums text-muted-foreground">
+                      <TableCell className="hidden text-right tabular-nums text-muted-foreground sm:table-cell">
                         {formatarMoeda(item.preco_estimado)}
                       </TableCell>
-                      <TableCell className="pr-4 text-right tabular-nums">
+                      <TableCell className="pr-3 text-right tabular-nums sm:pr-4">
                         {formatarMoeda(item.quantidade * item.preco_estimado)}
                       </TableCell>
                     </TableRow>
@@ -173,11 +181,11 @@ export function DetalheSolicitacaoDialog({
                   <TableRow className="border-t-2 bg-muted/40 hover:bg-muted/40">
                     <TableCell
                       colSpan={3}
-                      className="pl-4 text-right font-medium text-muted-foreground"
+                      className="pl-3 text-right font-medium text-muted-foreground sm:pl-4"
                     >
                       Total estimado
                     </TableCell>
-                    <TableCell className="pr-4 text-right font-bold tabular-nums">
+                    <TableCell className="pr-3 text-right font-bold tabular-nums sm:pr-4">
                       {formatarMoeda(total)}
                     </TableCell>
                   </TableRow>
@@ -193,7 +201,11 @@ export function DetalheSolicitacaoDialog({
                   enviando={decidindo}
                   onConfirmar={(justificativa) => decidir("rejeitar", justificativa)}
                 >
-                  <Button variant="destructive" disabled={decidindo}>
+                  <Button
+                    variant="destructive"
+                    disabled={decidindo}
+                    className="w-full sm:w-auto"
+                  >
                     <X className="h-4 w-4" />
                     Rejeitar
                   </Button>
@@ -203,7 +215,11 @@ export function DetalheSolicitacaoDialog({
                   enviando={decidindo}
                   onConfirmar={() => decidir("aprovar")}
                 >
-                  <Button variant="default" disabled={decidindo}>
+                  <Button
+                    variant="default"
+                    disabled={decidindo}
+                    className="w-full sm:w-auto"
+                  >
                     <Check className="h-4 w-4" />
                     Aprovar
                   </Button>

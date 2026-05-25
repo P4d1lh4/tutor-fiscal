@@ -70,7 +70,7 @@ export function Login() {
   }
 
   return (
-    <div className="grid min-h-screen font-sans lg:grid-cols-[52fr_48fr]">
+    <div className="min-h-screen font-sans lg:grid lg:grid-cols-[52fr_48fr]">
       {/* ───────────────── Painel de marca ───────────────── */}
       <aside
         className="relative hidden flex-col justify-between overflow-hidden px-14 py-[52px] text-white lg:flex"
@@ -162,20 +162,20 @@ export function Login() {
       </aside>
 
       {/* ───────────────── Painel do formulário ───────────────── */}
-      <main className="relative flex items-center justify-center bg-card p-6 lg:p-14">
+      <main className="relative flex min-h-screen items-center justify-center bg-card px-4 py-8 sm:p-6 lg:p-14">
         <div className="w-full max-w-[380px] animate-fade-up">
           {/* Logo no topo (mobile) */}
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
+          <div className="mb-6 flex items-center gap-3 sm:mb-8 lg:hidden">
             <LogoMark className="h-10 w-10" />
             <span className="text-[17px] font-semibold tracking-[-0.255px] text-[#02180D]">
               Tutor Fiscal
             </span>
           </div>
 
-          <h2 className="mb-[6px] text-[30px] font-semibold tracking-[-0.75px] text-[#02180D]">
+          <h2 className="mb-[6px] text-2xl font-semibold tracking-[-0.75px] text-[#02180D] sm:text-[30px]">
             Acessar painel
           </h2>
-          <p className="mb-[30px] text-[14.5px] text-muted-foreground">
+          <p className="mb-6 text-sm text-muted-foreground sm:mb-[30px] sm:text-[14.5px]">
             Entre com suas credenciais corporativas para continuar.
           </p>
 

@@ -123,17 +123,21 @@ export function Solicitacoes() {
   const total = dados?.total ?? 0;
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
             Solicitações
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-sm text-muted-foreground sm:text-base">
             Listagem completa do fluxo de compras.
           </p>
         </div>
-        <Button variant="default" onClick={() => setCriarAberto(true)}>
+        <Button
+          variant="default"
+          onClick={() => setCriarAberto(true)}
+          className="w-full sm:w-auto"
+        >
           <Plus className="h-4 w-4" />
           Nova solicitação
         </Button>
@@ -179,12 +183,16 @@ export function Solicitacoes() {
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="pl-6">Título</TableHead>
-                  <TableHead>Setor</TableHead>
-                  <TableHead>Prioridade</TableHead>
+                  <TableHead className="pl-4 sm:pl-6">Título</TableHead>
+                  <TableHead className="hidden md:table-cell">Setor</TableHead>
+                  <TableHead className="hidden lg:table-cell">
+                    Prioridade
+                  </TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Data</TableHead>
-                  <TableHead className="w-10 pr-6" />
+                  <TableHead className="hidden text-right sm:table-cell">
+                    Data
+                  </TableHead>
+                  <TableHead className="w-10 pr-4 sm:pr-6" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -206,22 +214,34 @@ export function Solicitacoes() {
                       className="group cursor-pointer"
                       onClick={() => setDetalheId(s.id)}
                     >
-                      <TableCell className="pl-6 font-medium">
-                        {s.titulo}
+                      <TableCell className="pl-4 sm:pl-6">
+                        <div className="font-medium">{s.titulo}</div>
+                        {/* Meta visível só em telas pequenas (substitui colunas ocultas) */}
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground md:hidden">
+                          <span className="truncate">{s.setor}</span>
+                          <span aria-hidden>·</span>
+                          <span>{ROTULO_PRIORIDADE[s.prioridade]}</span>
+                          <span aria-hidden className="sm:hidden">
+                            ·
+                          </span>
+                          <span className="tabular-nums sm:hidden">
+                            {formatarData(s.criado_em)}
+                          </span>
+                        </div>
                       </TableCell>
-                      <TableCell className="text-muted-foreground">
+                      <TableCell className="hidden text-muted-foreground md:table-cell">
                         {s.setor}
                       </TableCell>
-                      <TableCell className="text-muted-foreground">
+                      <TableCell className="hidden text-muted-foreground lg:table-cell">
                         {ROTULO_PRIORIDADE[s.prioridade]}
                       </TableCell>
                       <TableCell>
                         <StatusBadge status={s.status} />
                       </TableCell>
-                      <TableCell className="text-right tabular-nums text-muted-foreground">
+                      <TableCell className="hidden text-right tabular-nums text-muted-foreground sm:table-cell">
                         {formatarData(s.criado_em)}
                       </TableCell>
-                      <TableCell className="pr-6 text-right">
+                      <TableCell className="pr-4 text-right sm:pr-6">
                         <ChevronRight className="ml-auto h-4 w-4 text-muted-foreground/40 transition-all group-hover:translate-x-0.5 group-hover:text-foreground" />
                       </TableCell>
                     </TableRow>
@@ -234,8 +254,8 @@ export function Solicitacoes() {
 
         {/* Rodapé de paginação */}
         {!erro && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 px-6 py-4">
-            <p className="text-sm text-muted-foreground">
+          <div className="flex flex-col gap-3 border-t border-border/60 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6 sm:py-4">
+            <p className="text-xs text-muted-foreground sm:text-sm">
               {total} {total === 1 ? "registro" : "registros"}
               {totalPaginas > 0 && ` · página ${pagina} de ${totalPaginas}`}
             </p>
@@ -245,6 +265,7 @@ export function Solicitacoes() {
                 size="sm"
                 onClick={() => setPagina((p) => Math.max(1, p - 1))}
                 disabled={carregando || pagina <= 1}
+                className="flex-1 sm:flex-initial"
               >
                 <ChevronLeft className="h-4 w-4" />
                 Anterior
@@ -254,6 +275,7 @@ export function Solicitacoes() {
                 size="sm"
                 onClick={() => setPagina((p) => p + 1)}
                 disabled={carregando || pagina >= totalPaginas}
+                className="flex-1 sm:flex-initial"
               >
                 Próxima
                 <ChevronRight className="h-4 w-4" />
@@ -283,12 +305,23 @@ function LinhasSkeleton() {
     <>
       {Array.from({ length: 8 }).map((_, i) => (
         <TableRow key={i} className="hover:bg-transparent">
-          <TableCell className="pl-6"><Skeleton className="h-4 w-44" /></TableCell>
-          <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-          <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-          <TableCell><Skeleton className="h-5 w-24 rounded-full" /></TableCell>
-          <TableCell className="text-right"><Skeleton className="ml-auto h-4 w-20" /></TableCell>
-          <TableCell className="pr-6" />
+          <TableCell className="pl-4 sm:pl-6">
+            <Skeleton className="h-4 w-32 sm:w-44" />
+            <Skeleton className="mt-2 h-3 w-24 md:hidden" />
+          </TableCell>
+          <TableCell className="hidden md:table-cell">
+            <Skeleton className="h-4 w-20" />
+          </TableCell>
+          <TableCell className="hidden lg:table-cell">
+            <Skeleton className="h-4 w-16" />
+          </TableCell>
+          <TableCell>
+            <Skeleton className="h-5 w-24 rounded-full" />
+          </TableCell>
+          <TableCell className="hidden text-right sm:table-cell">
+            <Skeleton className="ml-auto h-4 w-20" />
+          </TableCell>
+          <TableCell className="pr-4 sm:pr-6" />
         </TableRow>
       ))}
     </>

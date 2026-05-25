@@ -109,7 +109,15 @@ export function PipelineKanban({
   }
 
   return (
-    <div className="grid gap-3 md:grid-cols-3">
+    // Mobile: carrossel horizontal com snap (mantém o conceito Kanban
+    // sem espremer demais os cards). Em md+ volta ao grid de 3 colunas.
+    <div
+      className={cn(
+        "-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2",
+        "sm:-mx-6 sm:px-6",
+        "md:mx-0 md:grid md:snap-none md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0",
+      )}
+    >
       {COLUNAS.map((coluna) => (
         <Coluna
           key={coluna.estagio}
@@ -144,7 +152,7 @@ function Coluna({
   const itens = dados?.itens ?? [];
 
   return (
-    <section className="flex min-w-0 flex-col">
+    <section className="flex w-[85vw] shrink-0 snap-start flex-col sm:w-[60vw] md:w-auto md:min-w-0">
       <header className="space-y-1 px-1 pb-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">

@@ -30,30 +30,35 @@ interface Props {
 
 export function KpiCards({ resumo, carregando }: Props) {
   return (
-    // Responsividade: 1 col (mobile) -> 2x2 (sm) -> 4 (lg).
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    // Responsividade: 2x2 (mobile) -> 2x2 (sm) -> 4 (lg).
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {CARDS.map((card) => (
         <Card
           key={card.chave}
           className="transition-shadow duration-200 hover:shadow-md"
         >
-          <CardContent className="flex items-center gap-4 p-5">
+          <CardContent className="flex items-center gap-3 p-3 sm:gap-4 sm:p-5">
             <div
               className={cn(
-                "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl",
+                "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-12 sm:w-12",
                 card.fundo,
               )}
             >
-              <card.icone className={cn("h-6 w-6", card.cor)} />
+              <card.icone className={cn("h-5 w-5 sm:h-6 sm:w-6", card.cor)} />
             </div>
-            <div className="space-y-1">
-              <p className="text-sm font-medium text-muted-foreground">
+            <div className="min-w-0 space-y-1">
+              <p className="truncate text-xs font-medium text-muted-foreground sm:text-sm">
                 {card.rotulo}
               </p>
               {carregando || !resumo ? (
-                <Skeleton className="h-8 w-12" />
+                <Skeleton className="h-7 w-10 sm:h-8 sm:w-12" />
               ) : (
-                <p className={cn("text-3xl font-bold leading-none tabular-nums", card.cor)}>
+                <p
+                  className={cn(
+                    "text-2xl font-bold leading-none tabular-nums sm:text-3xl",
+                    card.cor,
+                  )}
+                >
                   {resumo[card.chave]}
                 </p>
               )}
