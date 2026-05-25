@@ -16,6 +16,11 @@ CREATE DATABASE IF NOT EXISTS tutor_fiscal
 
 USE tutor_fiscal;
 
+-- Garante que a sessão do cliente interprete os bytes do arquivo como UTF-8.
+-- Sem isto, em Windows o cliente abre a conexão em latin1/cp1252 e os
+-- caracteres acentuados dos INSERTs abaixo viram double-encoded ("ç" → "Ã§").
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 -- Recriação idempotente (ordem inversa por causa das FKs)
 DROP TABLE IF EXISTS solicitacao_item;
 DROP TABLE IF EXISTS solicitacao;
@@ -85,7 +90,7 @@ CREATE TABLE solicitacao_item (
 -- Credenciais de acesso:  email: maria@tutorfiscal.com.br  |  senha: senha123
 -- O hash abaixo foi gerado com password_hash('senha123', PASSWORD_BCRYPT) (custo 12).
 INSERT INTO usuario (nome, email, senha_hash) VALUES
-  ('Maria Oliveira', 'maria@tutorfiscal.com.br', '$2y$12$VtG1xH2nzbFZUnWlaX/zSeaqEDcSEFiQKnFpk9n7oPzB9qJTTGoS.');
+  ('Arthur Padilha', 'arthur@tutorfiscal.com.br', '$2y$12$VtG1xH2nzbFZUnWlaX/zSeaqEDcSEFiQKnFpk9n7oPzB9qJTTGoS.');
 
 SET @uid = LAST_INSERT_ID();
 

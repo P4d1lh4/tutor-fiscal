@@ -95,7 +95,7 @@ export function ConfirmarDecisao({ acao, enviando, onConfirmar, children }: Prop
         <AlertDialogFooter>
           <AlertDialogCancel disabled={enviando}>Cancelar</AlertDialogCancel>
           <Button
-            variant={ehRejeicao ? "destructive" : "accent"}
+            variant={ehRejeicao ? "destructive" : "default"}
             onClick={confirmar}
             disabled={enviando || (ehRejeicao && justificativa.trim() === "")}
           >

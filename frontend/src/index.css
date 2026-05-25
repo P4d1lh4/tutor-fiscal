@@ -3,52 +3,53 @@
 @tailwind utilities;
 
 /*
- * Sistema de design Tutor Fiscal (tokens de marca).
- * Superfície:  "papel" quente (#f0eee9) com cartões elevados quase brancos.
- * Tinta:       verde-profundo (#0B1410) para alta legibilidade.
- * Primária:    verde de marca (#0F6A35).
- * Acento:      verde-limão (CTA / destaques).
- * Status:      Pendente = âmbar | Aprovada = verde | Rejeitada = vermelho.
+ * Sistema de design Tutor Fiscal (tokens de marca — Claude Design).
+ * Superfície:  cinza-claro frio (#F4F5F1) com cartões brancos puros.
+ * Tinta:       verde-quase-preto (#02180D / #0B1410) para alta legibilidade.
+ * Primária:    verde-profundo de marca (#024019).
+ * Acento:      verde-limão #B3EF3F (CTA / destaques).
+ * Cantos:      retos (radius 0) — estética editorial.
+ * Status:      Pendente = âmbar (#B45309) | Aprovada = verde (#15803D) | Rejeitada = vermelho (#B91C1C).
  */
 @layer base {
   :root {
-    /* Fundo "papel" quente + cartões elevados quase brancos */
-    --background: 40 24% 93%;
-    --foreground: 153 29% 7%;
+    /* Superfície fria + cartões brancos */
+    --background: 75 16% 95%;
+    --foreground: 153 29% 6%;
 
-    --card: 40 33% 99%;
-    --card-foreground: 153 29% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 153 29% 6%;
 
-    --popover: 40 33% 99%;
-    --popover-foreground: 153 29% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 153 29% 6%;
 
-    /* Verde de marca (#0F6A35) */
-    --primary: 145 72% 22%;
-    --primary-foreground: 80 60% 96%;
+    /* Verde de marca (#024019) */
+    --primary: 142 94% 13%;
+    --primary-foreground: 80 50% 97%;
 
-    --secondary: 40 20% 90%;
-    --secondary-foreground: 153 35% 16%;
+    --secondary: 80 14% 92%;
+    --secondary-foreground: 152 12% 19%;
 
-    --muted: 40 18% 91%;
-    --muted-foreground: 153 8% 38%;
+    --muted: 80 14% 93%;
+    --muted-foreground: 150 6% 44%;
 
-    /* Verde-limão de acento */
-    --accent: 83 78% 55%;
-    --accent-foreground: 153 58% 12%;
+    /* Verde-limão de acento (#B3EF3F) */
+    --accent: 80 85% 59%;
+    --accent-foreground: 150 84% 8%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 0 74% 42%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 40 14% 85%;
-    --input: 40 14% 85%;
-    --ring: 145 72% 28%;
+    --border: 96 12% 90%;
+    --input: 96 12% 90%;
+    --ring: 146 78% 18%;
 
-    --radius: 0.75rem;
+    --radius: 0rem;
 
     /* Status corporativos */
-    --status-pendente: 38 92% 48%;
-    --status-aprovada: 145 68% 33%;
-    --status-rejeitada: 0 72% 51%;
+    --status-pendente: 26 90% 37%;
+    --status-aprovada: 142 72% 29%;
+    --status-rejeitada: 0 74% 42%;
   }
 
   .dark {

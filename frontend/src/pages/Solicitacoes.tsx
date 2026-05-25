@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
   ChevronLeft,
@@ -46,11 +47,25 @@ import type {
 } from "@/types";
 
 const TODOS = "todos";
+const STATUS_VALIDOS: ReadonlyArray<StatusSolicitacao> = [
+  "pendente",
+  "aprovada",
+  "rejeitada",
+];
+
+function statusInicial(valor: string | null): StatusSolicitacao | typeof TODOS {
+  return STATUS_VALIDOS.includes(valor as StatusSolicitacao)
+    ? (valor as StatusSolicitacao)
+    : TODOS;
+}
 
 export function Solicitacoes() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [busca, setBusca] = useState("");
   const buscaDebounced = useDebounce(busca, 400);
-  const [status, setStatus] = useState<StatusSolicitacao | typeof TODOS>(TODOS);
+  const [status, setStatus] = useState<StatusSolicitacao | typeof TODOS>(() =>
+    statusInicial(searchParams.get("status")),
+  );
   const [pagina, setPagina] = useState(1);
 
   const [dados, setDados] = useState<ListagemPaginada | null>(null);
@@ -89,6 +104,20 @@ export function Solicitacoes() {
     setPagina(1);
   }, [buscaDebounced, status]);
 
+  // Mantém a URL sincronizada com o filtro de status (deep-link a partir do Kanban).
+  useEffect(() => {
+    const atual = searchParams.get("status");
+    if (status === TODOS && atual !== null) {
+      const proximos = new URLSearchParams(searchParams);
+      proximos.delete("status");
+      setSearchParams(proximos, { replace: true });
+    } else if (status !== TODOS && atual !== status) {
+      const proximos = new URLSearchParams(searchParams);
+      proximos.set("status", status);
+      setSearchParams(proximos, { replace: true });
+    }
+  }, [status, searchParams, setSearchParams]);
+
   const itens: SolicitacaoResumo[] = dados?.itens ?? [];
   const totalPaginas = dados?.totalPaginas ?? 0;
   const total = dados?.total ?? 0;
@@ -104,7 +133,7 @@ export function Solicitacoes() {
             Listagem completa do fluxo de compras.
           </p>
         </div>
-        <Button variant="accent" onClick={() => setCriarAberto(true)}>
+        <Button variant="default" onClick={() => setCriarAberto(true)}>
           <Plus className="h-4 w-4" />
           Nova solicitação
         </Button>

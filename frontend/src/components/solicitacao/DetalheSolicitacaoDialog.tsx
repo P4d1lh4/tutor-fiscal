@@ -203,7 +203,7 @@ export function DetalheSolicitacaoDialog({
                   enviando={decidindo}
                   onConfirmar={() => decidir("aprovar")}
                 >
-                  <Button variant="accent" disabled={decidindo}>
+                  <Button variant="default" disabled={decidindo}>
                     <Check className="h-4 w-4" />
                     Aprovar
                   </Button>
