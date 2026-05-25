@@ -39,7 +39,7 @@ final class Solicitacao
      *
      * @return array{
      *   total:int, pendente:int, aprovada:int, rejeitada:int,
-     *   financeiro: array{valor_aprovado:float, valor_pendente:float, valor_total:float, volume_itens:float}
+     *   financeiro: array{valor_aprovado:float, valor_pendente:float, valor_rejeitada:float, valor_total:float, volume_itens:float}
      * }
      */
     public function resumo(): array
@@ -53,6 +53,8 @@ final class Solicitacao
                                       THEN i.quantidade * i.preco_estimado END), 0)         AS valor_aprovado,
                     COALESCE(SUM(CASE WHEN s.status = 'pendente'
                                       THEN i.quantidade * i.preco_estimado END), 0)         AS valor_pendente,
+                    COALESCE(SUM(CASE WHEN s.status = 'rejeitada'
+                                      THEN i.quantidade * i.preco_estimado END), 0)         AS valor_rejeitada,
                     COALESCE(SUM(i.quantidade * i.preco_estimado), 0)                       AS valor_total,
                     COALESCE(SUM(i.quantidade), 0)                                          AS volume_itens
                 FROM solicitacao s
@@ -66,10 +68,11 @@ final class Solicitacao
             'aprovada'  => (int) ($row['aprovada'] ?? 0),
             'rejeitada' => (int) ($row['rejeitada'] ?? 0),
             'financeiro' => [
-                'valor_aprovado' => (float) ($row['valor_aprovado'] ?? 0),
-                'valor_pendente' => (float) ($row['valor_pendente'] ?? 0),
-                'valor_total'    => (float) ($row['valor_total'] ?? 0),
-                'volume_itens'   => (float) ($row['volume_itens'] ?? 0),
+                'valor_aprovado'  => (float) ($row['valor_aprovado'] ?? 0),
+                'valor_pendente'  => (float) ($row['valor_pendente'] ?? 0),
+                'valor_rejeitada' => (float) ($row['valor_rejeitada'] ?? 0),
+                'valor_total'     => (float) ($row['valor_total'] ?? 0),
+                'volume_itens'    => (float) ($row['volume_itens'] ?? 0),
             ],
         ];
     }
@@ -83,9 +86,12 @@ final class Solicitacao
     {
         $limite = max(1, min($limite, 50));
         $stmt = $this->db->prepare(
-            'SELECT id, titulo, setor, prioridade, status, criado_em
-               FROM solicitacao
-              ORDER BY criado_em DESC, id DESC
+            'SELECT s.id, s.titulo, s.setor, s.prioridade, s.status, s.criado_em,
+                    s.justificativa_decisao,
+                    (SELECT COUNT(*) FROM solicitacao_item i WHERE i.solicitacao_id = s.id) AS total_itens,
+                    (SELECT i.descricao FROM solicitacao_item i WHERE i.solicitacao_id = s.id ORDER BY i.id LIMIT 1) AS primeiro_item
+               FROM solicitacao s
+              ORDER BY s.criado_em DESC, s.id DESC
               LIMIT :limite'
         );
         $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
@@ -110,26 +116,30 @@ final class Solicitacao
         $params = [];
 
         if ($busca !== '') {
-            $where[] = 'titulo LIKE :busca';
+            $where[] = 's.titulo LIKE :busca';
             $params[':busca'] = '%' . $busca . '%';
         }
         if (in_array($status, ['pendente', 'aprovada', 'rejeitada'], true)) {
-            $where[] = 'status = :status';
+            $where[] = 's.status = :status';
             $params[':status'] = $status;
         }
 
         $clausula = $where === [] ? '' : ' WHERE ' . implode(' AND ', $where);
 
         // Contagem total absoluta (respeitando os filtros).
-        $stmtTotal = $this->db->prepare('SELECT COUNT(*) AS total FROM solicitacao' . $clausula);
+        $stmtTotal = $this->db->prepare('SELECT COUNT(*) AS total FROM solicitacao s' . $clausula);
         $stmtTotal->execute($params);
         $total = (int) $stmtTotal->fetchColumn();
 
-        // Página de resultados.
-        $sql = 'SELECT id, titulo, setor, prioridade, status, criado_em
-                  FROM solicitacao'
+        // Página de resultados. As subqueries trazem um resumo dos itens
+        // (quantidade + primeira descrição) para exibição no card do Kanban.
+        $sql = 'SELECT s.id, s.titulo, s.setor, s.prioridade, s.status, s.criado_em,
+                       s.justificativa_decisao,
+                       (SELECT COUNT(*) FROM solicitacao_item i WHERE i.solicitacao_id = s.id) AS total_itens,
+                       (SELECT i.descricao FROM solicitacao_item i WHERE i.solicitacao_id = s.id ORDER BY i.id LIMIT 1) AS primeiro_item
+                  FROM solicitacao s'
             . $clausula
-            . ' ORDER BY criado_em DESC, id DESC
+            . ' ORDER BY s.criado_em DESC, s.id DESC
                 LIMIT :limite OFFSET :offset';
 
         $stmt = $this->db->prepare($sql);
@@ -290,7 +300,7 @@ final class Solicitacao
      */
     private function normalizarLinha(array $row): array
     {
-        return [
+        $resumo = [
             'id'         => (int) $row['id'],
             'titulo'     => (string) $row['titulo'],
             'setor'      => (string) $row['setor'],
@@ -298,5 +308,24 @@ final class Solicitacao
             'status'     => (string) $row['status'],
             'criado_em'  => (string) $row['criado_em'],
         ];
+
+        // Campos opcionais — presentes em `listar`/`recentes` (consultas que
+        // já trazem subqueries de resumo), ausentes em fluxos que reusam o
+        // normalizador apenas com colunas básicas.
+        if (array_key_exists('justificativa_decisao', $row)) {
+            $resumo['justificativa_decisao'] = $row['justificativa_decisao'] !== null
+                ? (string) $row['justificativa_decisao']
+                : null;
+        }
+        if (array_key_exists('total_itens', $row)) {
+            $resumo['total_itens'] = (int) $row['total_itens'];
+        }
+        if (array_key_exists('primeiro_item', $row)) {
+            $resumo['primeiro_item'] = $row['primeiro_item'] !== null
+                ? (string) $row['primeiro_item']
+                : null;
+        }
+
+        return $resumo;
     }
 }

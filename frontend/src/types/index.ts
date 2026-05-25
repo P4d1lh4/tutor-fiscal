@@ -26,6 +26,12 @@ export interface SolicitacaoResumo {
   prioridade: Prioridade;
   status: StatusSolicitacao;
   criado_em: string;
+  /** Justificativa preenchida na rejeição (null nos demais status). */
+  justificativa_decisao?: string | null;
+  /** Quantidade de itens vinculados à solicitação. */
+  total_itens?: number;
+  /** Descrição do primeiro item (resumo curto para o card do Kanban). */
+  primeiro_item?: string | null;
 }
 
 export interface SolicitacaoItem {
@@ -46,6 +52,7 @@ export interface SolicitacaoDetalhe extends SolicitacaoResumo {
 export interface ResumoFinanceiro {
   valor_aprovado: number;
   valor_pendente: number;
+  valor_rejeitada: number;
   valor_total: number;
   volume_itens: number;
 }

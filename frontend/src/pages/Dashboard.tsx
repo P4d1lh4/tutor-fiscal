@@ -49,11 +49,9 @@ export function Dashboard() {
       setRecentes(recentesDados.itens);
 
       const financeiroPorStatus: Record<StatusSolicitacao, number> = {
-        // Aproximação: o backend só expõe agregados de aprovada e pendente.
-        // Para "rejeitada" não há agregado dedicado — exibe 0 até backend evoluir.
         pendente: resumoDados.financeiro.valor_pendente,
         aprovada: resumoDados.financeiro.valor_aprovado,
-        rejeitada: 0,
+        rejeitada: resumoDados.financeiro.valor_rejeitada,
       };
 
       const novas: ColunasKanban = {};

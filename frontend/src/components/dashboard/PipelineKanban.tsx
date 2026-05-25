@@ -1,4 +1,4 @@
-import { Check, Clock, X } from "lucide-react";
+import { Ban, Check, Clock, Package, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -257,8 +257,24 @@ function KanbanCard({
           {item.titulo}
         </h3>
 
+        {resumoItens(item) && (
+          <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            <Package className="h-3 w-3 shrink-0" />
+            <span className="truncate">{resumoItens(item)}</span>
+          </p>
+        )}
+
+        {item.status === "rejeitada" && item.justificativa_decisao && (
+          <div className="flex gap-1.5 rounded-md border border-status-rejeitada/20 bg-status-rejeitada/5 px-2 py-1.5">
+            <Ban className="mt-0.5 h-3 w-3 shrink-0 text-status-rejeitada" />
+            <p className="line-clamp-3 text-[11px] leading-snug text-foreground/85">
+              {item.justificativa_decisao}
+            </p>
+          </div>
+        )}
+
         <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-          <Clock className="h-3 w-3" />
+          <Clock className="h-3 w-3 shrink-0" />
           <span className="tabular-nums">{tempoRelativo(item.criado_em)}</span>
           <span aria-hidden>·</span>
           <span className="tabular-nums">{formatarData(item.criado_em)}</span>
@@ -335,6 +351,19 @@ function tempoRelativo(iso: string): string {
   if (h < 24) return `${h}h`;
   const d = Math.floor(h / 24);
   return `${d}d`;
+}
+
+/**
+ * "3 itens · Cadeira ergonômica..." — preview curto do conteúdo da
+ * solicitação, mostrado no card abaixo do título. Retorna `null` quando
+ * o backend não enviou os campos opcionais (compatibilidade reversa).
+ */
+function resumoItens(item: SolicitacaoResumo): string | null {
+  const total = item.total_itens;
+  const primeiro = item.primeiro_item;
+  if (total === undefined || total === 0) return null;
+  const rotulo = total === 1 ? "1 item" : `${total} itens`;
+  return primeiro ? `${rotulo} · ${primeiro}` : rotulo;
 }
 
 /** "R$ 16k" / "R$ 1,2M" — compacto para o header da coluna. */
