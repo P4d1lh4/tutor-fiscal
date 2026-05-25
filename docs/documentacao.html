@@ -892,10 +892,69 @@ LEFT JOIN solicitacao_item i ON i.solicitacao_id = s.id;</code></pre>
     <li><strong>Toasts</strong> (sonner) para sucesso e erro de cada operação.</li>
     <li><strong>Confirmação de decisão</strong> obrigatória — protege contra cliques acidentais.</li>
     <li><strong>Foco visível</strong> e atributos <code>aria-*</code> nos componentes Radix UI (acessibilidade nativa).</li>
-    <li><strong>Responsividade</strong> em grids: 1 col mobile → 2 cols tablet → 4 cols desktop.</li>
+    <li><strong>Marca consistente:</strong> a logo do cabeçalho usa exatamente o mesmo SVG da tela de login (quadrado verde recortado em "L" invertido com canto verde-limão e ícone de upload) — preservando a identidade visual em toda a aplicação.</li>
   </ul>
 
-  <h3>9.4 Qualidade de código</h3>
+  <h3>9.4 Responsividade mobile-first</h3>
+  <p>
+    A aplicação foi tratada como uma experiência <strong>multi-dispositivo de
+    primeira classe</strong>, não como uma adaptação a posteriori. Cada tela
+    foi instrumentada com <em>breakpoints</em> intencionais (Tailwind:
+    <code>sm</code> 640px · <code>md</code> 768px · <code>lg</code> 1024px ·
+    <code>xl</code> 1280px) e o layout reorganiza colunas, esconde meta-informação
+    secundária e reescala tipografia em vez de simplesmente "encolher" o desktop.
+  </p>
+
+  <h4>9.4.1 Tokens globais</h4>
+  <ul>
+    <li><strong>Container com padding responsivo</strong> (<code>tailwind.config.js</code>): <code>1rem</code> em mobile → <code>1.5rem</code> em <code>sm</code> → <code>2rem</code> em <code>lg</code>. Evita o conteúdo "colado" nas bordas em telas estreitas e mantém respiro generoso em desktop.</li>
+    <li><strong>Dialog e AlertDialog</strong> (<code>ui/dialog.tsx</code>, <code>ui/alert-dialog.tsx</code>): largura <code>calc(100% - 1rem)</code> com <code>max-w-lg</code>, altura limitada por <code>100dvh</code> (suporta a barra dinâmica do iOS), <code>grid-cols-[minmax(0,1fr)]</code> + <code>overflow-x-hidden</code> para que conteúdo intrínseco mais largo que o dialog (ex.: tabelas) não vaze pelas bordas — a tabela interna rola dentro do próprio wrapper <code>overflow-auto</code> se necessário.</li>
+  </ul>
+
+  <h4>9.4.2 Cabeçalho e navegação</h4>
+  <ul>
+    <li>Altura reduzida para <strong>56px em mobile</strong> (vs. 64px desktop), com avatar do usuário sempre visível (e e-mail acessível via <code>title</code>).</li>
+    <li>Botão "Sair" colapsa para apenas o ícone em mobile (com <code>aria-label</code> apropriado).</li>
+    <li>A navegação principal vira uma <strong>barra inferior fixa no header</strong>, com links distribuídos em <em>equal-width</em> via <code>flex-1</code> + <code>justify-around</code> — padrão familiar em apps nativos.</li>
+  </ul>
+
+  <h4>9.4.3 Dashboard</h4>
+  <ul>
+    <li><strong>KPI Cards</strong> em grade <strong>2×2 já no mobile</strong> (em vez de 1 coluna gigante), com tipografia e ícones escalados (<code>text-2xl</code> → <code>text-3xl</code> em <code>sm</code>).</li>
+    <li><strong>Pipeline Kanban</strong>: em mobile vira um <strong>carrossel horizontal com <code>snap-x snap-mandatory</code></strong> e colunas com <code>85vw</code> de largura, preservando o conceito Kanban (uma coluna por vez na viewport) sem espremer os cards. Em <code>md+</code>, volta ao grid de 3 colunas estático.</li>
+    <li>O <em>breakout</em> que estoura o <code>container</code> (<code>mx-[calc(50%-50vw)] w-screen</code>) é <strong>desativado abaixo de <code>md</code></strong> para evitar <em>overflow</em> lateral no mobile.</li>
+    <li><code>PipelineHeader</code>: eyebrow com <code>flex-wrap</code>, título escalonado (<code>text-2xl</code> → <code>text-3xl</code> → <code>2rem</code>), CTA "Nova solicitação" em <strong>largura total no mobile</strong>.</li>
+  </ul>
+
+  <h4>9.4.4 Listagem de Solicitações</h4>
+  <ul>
+    <li>A <strong>tabela esconde progressivamente colunas auxiliares</strong> via <code>hidden md:table-cell</code> / <code>hidden lg:table-cell</code>: Setor é ocultado abaixo de <code>md</code>, Prioridade abaixo de <code>lg</code>, Data abaixo de <code>sm</code>.</li>
+    <li>Em mobile, a coluna ocultada é <strong>reapresentada inline abaixo do título</strong> como meta (<em>Setor · Prioridade · Data</em>) — o usuário não perde informação, ganha densidade.</li>
+    <li>Cabeçalho da página empilha o título e o CTA; o botão "Nova solicitação" e os controles de paginação ficam <strong>full-width</strong> no mobile.</li>
+  </ul>
+
+  <h4>9.4.5 Diálogos</h4>
+  <ul>
+    <li><code>CriarSolicitacaoDialog</code>: cada item da malha dinâmica tem um <strong>cabeçalho "Item N + Remover"</strong> visível apenas no mobile, e os 3 campos empilham; em <code>sm+</code>, o layout volta a ser uma linha de <code>grid-cols-[1fr_6rem_7rem_auto]</code>. Inputs numéricos recebem <code>inputMode="decimal"</code> para acionar o teclado numérico nos dispositivos móveis.</li>
+    <li><code>DetalheSolicitacaoDialog</code>: o título e o <code>StatusBadge</code> empilham em mobile (<code>flex-col-reverse</code>), a tabela de itens oculta a coluna "Preço unit." e mostra-a inline abaixo da descrição. Botões Aprovar/Rejeitar e Cancelar/Confirmar ficam <strong>full-width</strong>.</li>
+    <li><code>ConfirmarDecisao</code> (AlertDialog): mesma estratégia — botões em largura total no mobile.</li>
+  </ul>
+
+  <h4>9.4.6 Login</h4>
+  <ul>
+    <li>O painel de marca à esquerda fica <strong>oculto abaixo de <code>lg</code></strong>; o formulário ocupa toda a largura disponível com padding adaptativo (<code>px-4 py-8</code> → <code>p-6</code> → <code>p-14</code>).</li>
+    <li>O título escala de <code>text-2xl</code> para <code>30px</code> em <code>sm+</code>, evitando estourar telas estreitas.</li>
+  </ul>
+
+  <div class="destaque">
+    <div class="destaque-tit">Filosofia: encolher é fácil, reorganizar é o trabalho</div>
+    A diferença entre uma UI "responsiva" e uma UI <em>mobile-first</em> está em
+    decidir <strong>o que mostrar, onde mostrar e como agrupar</strong> em cada
+    tamanho de tela. Aqui, cada componente foi revisitado individualmente —
+    nenhum simplesmente reflowa via <em>flex-wrap</em>.
+  </div>
+
+  <h3>9.5 Qualidade de código</h3>
   <ul>
     <li>TypeScript estrito (<code>strict: true</code>, <code>noUnusedLocals</code>) — <strong>nenhum uso de <code>any</code></strong>.</li>
     <li>PHP com <code>declare(strict_types=1)</code> em todos os arquivos.</li>
@@ -1076,6 +1135,17 @@ npm run dev</code></pre>
     <li>Cookie de sessão marcado como <code>httpOnly</code> nas DevTools.</li>
     <li>Logout limpa o cookie e o estado.</li>
     <li>Nenhuma resposta de erro vaza stack trace ou estrutura do banco.</li>
+  </ul>
+
+  <h3>12.7 Responsividade mobile</h3>
+  <ul>
+    <li>Em viewport <strong>≤ 375 px</strong> (ex.: iPhone SE) não há <em>overflow</em> horizontal em nenhuma tela.</li>
+    <li>Header em mobile: avatar visível, "Sair" colapsado para ícone, navegação inferior em <em>equal-width</em>.</li>
+    <li>Dashboard: KPIs em grade 2×2; Kanban em <em>carrossel horizontal</em> com <em>snap</em> de coluna.</li>
+    <li>Solicitações: Setor/Prioridade/Data ocultos progressivamente e exibidos como meta abaixo do título.</li>
+    <li>Diálogos: ocupam <code>calc(100% - 1rem)</code>, conteúdo intrínseco não vaza pelas bordas (tabela de itens com cifras longas como <code>R$ 25.000,00</code>).</li>
+    <li>Botões críticos (Aprovar/Rejeitar/Cancelar/Confirmar/Anterior/Próxima) ficam <em>full-width</em> em mobile.</li>
+    <li>Logo do cabeçalho idêntica à logo da tela de login (mesmo SVG).</li>
   </ul>
 
   <div class="rodape-fim">
