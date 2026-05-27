@@ -184,6 +184,18 @@ maior complexidade da query. A adição é **retrocompatível**: os quatro cards
 obrigatórios continuam intactos e as novas métricas vivem em um sub-objeto
 `financeiro` no envelope `{ "ok": true, "dados": { ... } }`.
 
+### Bônus — Visualização alternativa Lista / Kanban
+
+O Dashboard mantém a **visualização homologada do spec** (4 KPIs + tabela das
+5 últimas solicitações) como padrão. Um toggle no topo permite alternar para
+um **Kanban** com 3 colunas (Pendente / Aprovadas / Rejeitadas), úteis para
+quando o foco do gestor é o **fluxo de aprovação** em vez do histórico recente.
+A troca de visualização dispara apenas as chamadas necessárias para o modo
+selecionado (lista: `resumo` + `recentes`; kanban: `resumo` + 3 paginações por
+status), evitando over-fetching. Cards do Kanban mostram apenas dados reais
+da solicitação (id, setor, prioridade, itens e data de criação) — sem
+simulação de log de auditoria.
+
 ---
 
 ## 7. Estrutura do projeto
