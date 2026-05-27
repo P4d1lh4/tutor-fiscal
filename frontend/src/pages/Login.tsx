@@ -30,12 +30,6 @@ function LogoMark({ className }: { className?: string }) {
   );
 }
 
-const STATS = [
-  { valor: "1.2k+", rotulo: "solicitações/mês" },
-  { valor: "38min", rotulo: "tempo médio decisão" },
-  { valor: "99.97%", rotulo: "uptime" },
-];
-
 export function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -114,13 +108,6 @@ export function Login() {
 
         {/* Mensagem central */}
         <div className="relative flex max-w-[460px] flex-1 flex-col justify-center">
-          <div className="mb-7 flex h-[30px] w-fit items-center gap-[10px] border border-white/10 bg-white/[0.07] py-[5px] pl-[6px] pr-[10px] text-[12px] text-white/85">
-            <span className="bg-accent px-2 py-[2px] text-[10.5px] font-semibold tracking-[0.42px] text-accent-foreground">
-              NOVO
-            </span>
-            Módulo de Compras v2 · integração com NFe
-          </div>
-
           <h1 className="mb-[18px] text-[46px] font-[580] leading-[47.84px] tracking-[-1.15px]">
             Compras com
             <br />
@@ -140,19 +127,6 @@ export function Login() {
             Centralize solicitações, aprovações e relatórios fiscais em um único
             painel pensado para gestores que prezam por governança.
           </p>
-
-          <div className="mt-11 grid grid-cols-3 gap-px border border-white/[0.08] bg-white/[0.08]">
-            {STATS.map((s) => (
-              <div key={s.rotulo} className="bg-[rgba(2,24,13,0.4)] px-4 py-[14px]">
-                <div className="text-[22px] font-[580] tracking-[-0.44px]">
-                  {s.valor}
-                </div>
-                <div className="mt-[2px] text-[11.5px] text-white/55">
-                  {s.rotulo}
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
 
         {/* Rodapé */}
@@ -260,7 +234,7 @@ export function Login() {
           {/* Selo de segurança */}
           <div className="mt-7 flex items-center gap-2 border-t border-border pt-[22px] text-[12.5px] text-muted-foreground">
             <Lock className="h-[13px] w-[13px] shrink-0" strokeWidth={1.75} />
-            Conexão criptografada · sessão PHP segura · Auditoria LGPD
+            Sessão protegida por cookie httpOnly · regeneração de ID no login
           </div>
         </div>
       </main>
