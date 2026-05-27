@@ -90,7 +90,7 @@ CREATE TABLE solicitacao_item (
 -- Credenciais de acesso:  email: maria@tutorfiscal.com.br  |  senha: senha123
 -- O hash abaixo foi gerado com password_hash('senha123', PASSWORD_BCRYPT) (custo 12).
 INSERT INTO usuario (nome, email, senha_hash) VALUES
-  ('Arthur Padilha', 'arthur@tutorfiscal.com.br', '$2y$12$VtG1xH2nzbFZUnWlaX/zSeaqEDcSEFiQKnFpk9n7oPzB9qJTTGoS.');
+  ('Maria', 'maria@tutorfiscal.com.br', '$2y$12$pbmfqZacmEODH4jgNk7WB.7MKy1Fhh/ARm/jRfWMoyDuZPUEjjrFi');
 
 SET @uid = LAST_INSERT_ID();
 
