@@ -8,6 +8,17 @@ import { toast } from "sonner";
 
 import { useAuth } from "@/context/AuthContext";
 import { ApiError } from "@/lib/api";
+import { Logo } from "@/components/Logo";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 
 const loginSchema = z.object({
   email: z.string().min(1, "Informe seu e-mail.").email("E-mail inválido."),
@@ -15,20 +26,6 @@ const loginSchema = z.object({
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
-
-/** Marca Tutor Fiscal — quadrado recortado + acento limão + ícone de upload. */
-function LogoMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 100 100" fill="none" className={className} aria-hidden>
-      <path
-        d="M 12 4 H 88 A 8 8 0 0 1 96 12 V 88 A 8 8 0 0 1 88 96 H 56 A 4 4 0 0 1 52 92 V 56 A 4 4 0 0 1 56 52 H 12 A 8 8 0 0 1 4 44 V 12 A 8 8 0 0 1 12 4 Z"
-        fill="#024019"
-      />
-      <rect x="6" y="58" width="38" height="38" fill="#B3EF3F" />
-      <path d="M 17 84 L 33 68 M 21 68 H 33 V 80" stroke="#0B1410" strokeWidth="4.5" />
-    </svg>
-  );
-}
 
 export function Login() {
   const { login } = useAuth();
@@ -40,11 +37,6 @@ export function Login() {
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", senha: "" },
   });
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = form;
 
   async function onSubmit(valores: LoginForm) {
     setEnviando(true);
@@ -94,16 +86,8 @@ export function Login() {
         />
 
         {/* Logo */}
-        <div className="relative flex items-center gap-3">
-          <LogoMark className="h-[42px] w-[42px]" />
-          <div className="flex flex-col leading-none">
-            <span className="text-[17px] font-semibold tracking-[-0.255px]">
-              Tutor Fiscal
-            </span>
-            <span className="mt-[3px] text-[11.5px] uppercase tracking-[0.575px] opacity-65">
-              Cursos e Sistemas
-            </span>
-          </div>
+        <div className="relative">
+          <Logo tone="inverse" />
         </div>
 
         {/* Mensagem central */}
@@ -139,11 +123,8 @@ export function Login() {
       <main className="relative flex min-h-screen items-center justify-center bg-card px-4 py-8 sm:p-6 lg:p-14">
         <div className="w-full max-w-[380px] animate-fade-up">
           {/* Logo no topo (mobile) */}
-          <div className="mb-6 flex items-center gap-3 sm:mb-8 lg:hidden">
-            <LogoMark className="h-10 w-10" />
-            <span className="text-[17px] font-semibold tracking-[-0.255px] text-[#02180D]">
-              Tutor Fiscal
-            </span>
+          <div className="mb-6 sm:mb-8 lg:hidden">
+            <Logo />
           </div>
 
           <h2 className="mb-[6px] text-2xl font-semibold tracking-[-0.75px] text-[#02180D] sm:text-[30px]">
@@ -153,83 +134,95 @@ export function Login() {
             Entre com suas credenciais corporativas para continuar.
           </p>
 
-          <form onSubmit={handleSubmit(onSubmit)} noValidate>
-            {/* E-mail */}
-            <label className="mb-4 block">
-              <span className="mb-[6px] block text-[13px] font-[540] tracking-[-0.065px] text-secondary-foreground">
-                E-mail corporativo
-              </span>
-              <span className="flex h-[46px] items-center border border-input bg-card transition-colors focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/20">
-                <Mail className="ml-3 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-                <input
-                  type="email"
-                  autoComplete="email"
-                  autoFocus
-                  placeholder="voce@tutorfiscal.com.br"
-                  className="h-full flex-1 bg-transparent px-[10px] pr-[14px] text-[14px] tracking-[-0.07px] outline-none placeholder:text-muted-foreground"
-                  {...register("email")}
-                />
-              </span>
-              {errors.email && (
-                <span className="mt-[6px] block text-[12px] text-destructive">
-                  {errors.email.message}
-                </span>
-              )}
-            </label>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-5">
+              {/* E-mail */}
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>E-mail corporativo</FormLabel>
+                    <div className="relative">
+                      <Mail
+                        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                        strokeWidth={1.75}
+                      />
+                      <FormControl>
+                        <Input
+                          type="email"
+                          autoComplete="email"
+                          autoFocus
+                          placeholder="voce@tutorfiscal.com.br"
+                          className="h-[46px] pl-10"
+                          {...field}
+                        />
+                      </FormControl>
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            {/* Senha */}
-            <label className="mb-7 block">
-              <span className="mb-[6px] block text-[13px] font-[540] tracking-[-0.065px] text-secondary-foreground">
-                Senha
-              </span>
-              <span className="flex h-[46px] items-center border border-input bg-card transition-colors focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/20">
-                <Lock className="ml-3 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-                <input
-                  type={mostrarSenha ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder="Digite sua senha"
-                  className="h-full flex-1 bg-transparent px-[10px] pr-1 text-[14px] tracking-[-0.07px] outline-none placeholder:text-muted-foreground"
-                  {...register("senha")}
-                />
-                <button
-                  type="button"
-                  onClick={() => setMostrarSenha((v) => !v)}
-                  aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
-                  className="mr-[6px] flex h-6 w-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  {mostrarSenha ? (
-                    <EyeOff className="h-4 w-4" strokeWidth={1.75} />
-                  ) : (
-                    <Eye className="h-4 w-4" strokeWidth={1.75} />
-                  )}
-                </button>
-              </span>
-              {errors.senha && (
-                <span className="mt-[6px] block text-[12px] text-destructive">
-                  {errors.senha.message}
-                </span>
-              )}
-            </label>
+              {/* Senha */}
+              <FormField
+                control={form.control}
+                name="senha"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Senha</FormLabel>
+                    <div className="relative">
+                      <Lock
+                        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                        strokeWidth={1.75}
+                      />
+                      <FormControl>
+                        <Input
+                          type={mostrarSenha ? "text" : "password"}
+                          autoComplete="current-password"
+                          placeholder="Digite sua senha"
+                          className="h-[46px] pl-10 pr-10"
+                          {...field}
+                        />
+                      </FormControl>
+                      <button
+                        type="button"
+                        onClick={() => setMostrarSenha((v) => !v)}
+                        aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+                        className="absolute right-2 top-1/2 flex h-6 w-7 -translate-y-1/2 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {mostrarSenha ? (
+                          <EyeOff className="h-4 w-4" strokeWidth={1.75} />
+                        ) : (
+                          <Eye className="h-4 w-4" strokeWidth={1.75} />
+                        )}
+                      </button>
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            {/* CTA */}
-            <button
-              type="submit"
-              disabled={enviando}
-              className="flex h-[46px] w-full items-center justify-center gap-2 bg-primary px-5 text-[15px] font-[540] tracking-[-0.075px] text-primary-foreground transition-opacity hover:opacity-95 disabled:opacity-70"
-            >
-              {enviando ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Entrando...
-                </>
-              ) : (
-                <>
-                  Entrar no painel
-                  <ArrowRight className="h-[17px] w-[17px]" strokeWidth={1.75} />
-                </>
-              )}
-            </button>
-          </form>
+              {/* CTA */}
+              <Button
+                type="submit"
+                disabled={enviando}
+                className="h-[46px] w-full text-[15px]"
+              >
+                {enviando ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Entrando...
+                  </>
+                ) : (
+                  <>
+                    Entrar no painel
+                    <ArrowRight className="h-[17px] w-[17px]" strokeWidth={1.75} />
+                  </>
+                )}
+              </Button>
+            </form>
+          </Form>
 
           {/* Selo de segurança */}
           <div className="mt-7 flex items-center gap-2 border-t border-border pt-[22px] text-[12.5px] text-muted-foreground">
